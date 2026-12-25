@@ -4,6 +4,10 @@
 
 創作者：**HHHuang**。MIT 授權（程式碼）。
 
+[繁體中文](#繁體中文) | [English](#english)
+
+## 繁體中文
+
 整合耐震設計（地震力/反應譜/多振態/歷時/Pushover）、學校校舍耐震初評/詳評與補強、台灣耐震相關規範關鍵字查詢的 Rust axum 單一服務，含網頁介面與 JSON API。Repo 名稱保留 `taiwan-seismic-design` 以維持既有連結。
 
 ## 規範來源與版次
@@ -80,3 +84,86 @@ curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/
 - **UI/UX**：分頁（基本設計/進階分析/學校評估/規範查詢）、範例一鍵載入、欄位 tooltip、結果卡片、響應式。
 - **國際化**：繁體中文/English 即時切換（全介面：表單/下拉選項/tooltip/結果步驟/進階與學校結果/規範查詢來源欄位/API 錯誤訊息均雙語；鄉鎮市區與斷層官方中文名稱保留），偏好存 localStorage。切換時自動重算並重繪已顯示結果。
 - 學校評估結論與補強設計須經專業技師簽證；本工具為初步參考。
+
+---
+
+## English
+
+Creator: **HHHuang**. MIT License (code).
+
+A single Rust axum service integrating seismic design (seismic forces / response spectra / modal analysis / time history / pushover), preliminary and detailed seismic evaluation and retrofit of school buildings, and keyword search over Taiwan's seismic codes, with a web interface and a JSON API. The repository name remains `taiwan-seismic-design` to preserve existing links.
+
+### Code Sources and Editions
+
+- Ministry of the Interior, *Seismic Design Specifications and Commentary for Buildings* (建築物耐震設計規範及解說): amended by Order Tai-Nei-Ying No. 1110810765 of 14 June 2022 (effective 1 October 2022), and partially amended by Order Tai-Nei-Guo No. 1130801422 of 1 March 2024 (current edition).
+- Seismic zone coefficients (Table 2-1), near-fault coefficients (Table 2-3), site amplification (Table 2-4), response spectra (Table 2-5), and Taipei Basin tables 2-6(c)/2-7 were transcribed and verified entry by entry from the Chapter 2 tables published by the National Land Management Agency (1110620 edition).
+- Formula references: V, Eqs. (2-1)–(2-3); site amplification, §2.5; empirical period formulas, §2.6, Eqs. (2-7)–(2-9); importance factor, §2.8; αy/Ra/Fu, §2.9, Eqs. (2-10)–(2-12); moderate and maximum considered earthquakes, §2.10; vertical distribution, §2.11, Eqs. (2-14)(2-15); damping modification, Table 3-1 (§3.2); structural-system ductility capacity, Table 1-3.
+- Copyright in the code text belongs to the competent authority; this package implements only the calculation methods and parameter lookups. Design must follow the latest officially promulgated code text.
+
+### Features
+
+- Sites: Table 2-1 **covers all 327 townships/districts nationwide** (20 counties/cities, including near-fault flags for 168 districts; Taipei City / New Taipei City use the three Taipei Basin micro-zones of §2.7, and the general-zone village table 2-6(b) is not included — enter custom coefficients instead), with a county/city → district two-level menu plus keyword search.
+- Near-fault: 13 fault coefficient sets from Tables 2-3-1 to 2-3-4; `POST /api/near-fault` interpolates linearly by distance r (the tail segment, main/alt, is selected by the corresponding township/district row).
+- Advanced analysis (shear-building model; approaches referenced from overseas MIT packages, formulas are standard academic methods):
+  - Multi-mode response-spectrum analysis `POST /api/modal`: Jacobi eigenvalues, participation factors / effective modal mass, CQC (Der Kiureghian) or SRSS combination, inter-story drift ratios, story shears, and overturning-moment distribution. References: Pynite (MIT) modal interface, Linear-Structural-Dynamics (MIT code) shear-building modal RSA, structdyn (MIT) RSA.
+  - SDOF time-history analysis `POST /api/sdof`: Newmark average-acceleration method; input ground motion (g) or built-in decaying-sine / half-sine pulse; peaks and time-history series.
+  - Simplified pushover `POST /api/pushover`: bilinear story springs, first-mode load pattern, yield sequence, capacity spectrum (Sa–Sd) and equal-displacement demand/ductility estimates (not the ATC-40/FEMA 440 performance-point procedure).
+- Site-class Fa/Fv linear interpolation, damping modification BS/B1, design / maximum-considered response-spectrum chart (canvas).
+- Empirical fundamental-period formulas with the 1.4× upper-bound reminder; structural-system R (common systems from Table 1-3 plus custom), importance factor I, αy.
+- VD, V* (moderate earthquake), and VM (maximum considered earthquake): the largest governs and is identified; Ft and vertical-distribution table, story shears.
+- Every calculation step is annotated with its code clause; print / export the calculation report as PDF.
+- API: `GET /api/zones`, `POST /api/spectrum`, `POST /api/base-shear`, `POST /api/near-fault`, `POST /api/modal`, `POST /api/sdof`, `POST /api/pushover`, `GET /api/health`.
+
+### Running
+
+```bash
+cargo build --release
+./target/release/taiwan-seismic-design   # http://127.0.0.1:8898
+```
+
+A systemd socket-activation example is in `systemd/` (stops automatically after 600 s idle; `IDLE_TIMEOUT_SECS=0` disables idle exit).
+
+API example:
+
+```bash
+curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/json' -d '{
+  "ssd":0.5,"s1d":0.3,"ssm":0.8,"s1m":0.4,"site":2,"hn":21,"material":"rc",
+  "r":4.8,"importance":1.0,"alpha_y":1.5,"weight":6000,
+  "floors":[{"name":"1F","weight":1000,"height":3.5},{"name":"RF","weight":1000,"height":21}]}'
+```
+
+### Verification
+
+`cargo test` includes 6 cases: hand calculation for a Taoyuan District Class I site; a reference worked example (Fu=2.236, VD=0.157W, V*=0.117W, VM=0.162W); hand calculation of a 2-story equal-mass, equal-stiffness modal analysis (T1=1.017s, T2=0.388s, effective mass ratio 94.7%); SDOF zero-input / resonance; pushover yield sequence; and integrity of the 327-district dataset.
+
+### Limitations and Disclaimer
+
+- This tool is for **preliminary design / teaching reference**. Results must be confirmed and certified by a licensed professional engineer in accordance with the latest codes, site geological investigation, and structural analysis, and must not be the sole basis for administrative action or construction.
+- Not included: Taipei Basin village micro-zone determination (Table 2-6(a)) and the Taipei/New Taipei general-zone village table 2-6(b); Chapter 3 dynamic-analysis checks such as base-shear scaling and accidental torsion (the modal feature is a mechanics calculation without code scaling); seismic isolation (Chapter 9); energy dissipation (Chapter 10); evaluation of existing buildings (Chapter 8); nonstructural components (Chapter 4); miscellaneous structures (Chapter 5); soil liquefaction and foundation design. The pushover is a simplified estimate, not a code performance-point procedure.
+- The scope of static analysis follows §2.1 (regular buildings under 50 m in height or under 15 stories, etc.); irregular / high-rise buildings should use dynamic analysis.
+
+### School Seismic Evaluation Module / Code Search / Bilingual UI (2026-12-25)
+
+- **Preliminary evaluation** `POST /api/school/prelim`: Is=E×Q (q1–q6: symmetry / weak story / cracking and corrosion / deformation / plan seismic performance / short columns, values per the K-12 Education Administration's 2017 preliminary-evaluation procedure / NCREE); Is<80: definite concern, detailed evaluation first; 80–100: concern; ≥100: no concern for now.
+- **Detailed evaluation** `POST /api/school/detail`: CDR = capacity PGA / (475-year demand PGA × I); ≥1 passes, <1 requires retrofit or demolition/reconstruction, <0.5 is high seismic-damage risk and takes priority; retrofit target CDR≥1. Material-testing quantities (core samples: at least 3 per floor for A≤600, plus (A−600)/400 rounded up for A>600; chloride ions: at least 1 per floor; carbonation: same as core samples; cover / rebar scanning: at least 3 locations each for beams and columns). Retrofit-method comparison (column jacketing / wing walls / shear walls / steel bracing / carbon fiber / isolation and energy dissipation; isolation/dissipation is generally not recommended for ordinary school buildings of six stories or fewer). Cost estimate (unit prices entered by the user at current values; the 2019 principle was ≤ NT$4,000/m²).
+- **Code keyword search** `GET /api/code-search?q=`: 97 summaries covering 17 categories of published Taiwan seismic-related codes (Chinese/English keywords, competent authority / edition / clause numbers); summaries are not the full text, and copyright belongs to the competent authorities:
+  1. Seismic Design Specifications and Commentary for Buildings (National Land Management Agency, MOI; partially amended 2024-03-01; includes the Control Yuan's 2025-12-18 near-fault correction warning)
+  2. Building Technical Regulations, Building Structures Chapter (MOI; amended 2023-05-10)
+  3. Design Specifications for Concrete Structures of Buildings (MOI; amended 2023-08-10; Chapter 18, seismic)
+  4. Technical Specifications for Steel Structure Design of Steel Buildings (MOI; edition to be confirmed by the competent authority; warning that the draft has not been promulgated)
+  5. Design Specifications and Commentary for Steel Reinforced Concrete Structures, SRC (MOI; 2011 edition)
+  6. Seismic isolation / energy dissipation / nonstructural components / miscellaneous structures (Chapters 4/5/9/10 of the seismic specifications; no standalone code)
+  7. Seismic Design Specifications for Highway Bridges (Ministry of Transportation and Communications, MOTC; 2019-01-14)
+  8. Seismic Design Specifications for Railway Bridges (MOTC; 2021, third edition)
+  9. Preliminary Evaluation Procedure for School Buildings (K-12 Education Administration, Ministry of Education; 2017-05-10)
+  10. Detailed Evaluation Procedure for School Buildings (K-12 Education Administration, MOE; amended through 2019-07-17)
+  11. Seismic Capacity Evaluation and Retrofit Program for Public Buildings (MOI; 2017-12-28)
+  12. Statute for Expediting Reconstruction of Urban Unsafe and Old Buildings + Structural Safety Performance Evaluation Regulations (MOI; risk grade R)
+  13. Seismic provisions of the Urban Renewal Act (MOI; amended 2024-11-13)
+  14. Seismic reporting under the Regulations for Building Public Safety Inspection Certification and Reporting (MOI; amended 2022-12-28)
+  15. Technical Specifications for Inspection and Safety Evaluation of Water Conservancy Structures — Storage and Diversion (Water Resources Agency, Ministry of Economic Affairs; MCE/DBE/OBE grading; no standalone dam seismic design code)
+  16. Design Standards for Harbor Structures (Institute of Transportation, MOTC; current effective edition to be confirmed)
+  17. Regulations for the Installation of Transmission and Distribution Equipment (Energy Administration, MOEA; amended 2017-10-24; no standalone seismic design code for power facilities)
+- **UI/UX**: tabs (basic design / advanced analysis / school evaluation / code search), one-click example loading, field tooltips, result cards, responsive layout.
+- **Internationalization**: instant Traditional Chinese / English switching (full interface: forms / dropdown options / tooltips / result steps / advanced and school results / code-search source fields / API error messages are all bilingual; official Chinese names of townships/districts and faults are retained), with the preference stored in localStorage. Switching automatically recalculates and redraws displayed results.
+- School evaluation conclusions and retrofit design must be certified by a professional engineer; this tool is a preliminary reference.
