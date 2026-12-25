@@ -1,0 +1,8 @@
+[Unit]
+Description=Taiwan Seismic Design socket
+
+[Socket]
+ListenStream=127.0.0.1:8898
+
+[Install]
+WantedBy=sockets.target

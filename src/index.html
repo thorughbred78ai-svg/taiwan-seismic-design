@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣耐震設計地震力計算</title>
+<style>body{font-family:system-ui,"Noto Sans TC",sans-serif;margin:0;background:#f4f6f8;color:#1c2733}header{background:#14532d;color:#fff;padding:14px 20px}header h1{font-size:20px;margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px #0002}label{display:block;font-size:13px;margin:10px 0 3px;color:#445}select,input,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{background:#15803d;color:#fff;border:0;padding:11px;border-radius:8px;width:100%;font-size:15px;cursor:pointer;margin-top:14px}button.alt{background:#334155}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #e2e8f0;padding:5px 8px;text-align:right}th{background:#f1f5f9}td:first-child,th:first-child{text-align:left}
+.big{font-size:26px;font-weight:700;color:#14532d}.warn{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-size:13px;margin:8px 0}
+ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size:12px;color:#64748b;line-height:1.6}
+@media print{header,form .noprint{display:none}main{grid-template-columns:1fr}}</style></head><body>
+<header><h1>台灣耐震設計地震力與反應譜計算</h1><p>依《建築物耐震設計規範及解說》（111年修正、113年部分修正）靜力分析方法 · 創作者 HHHuang · 初步設計參考，須經技師簽證</p></header>
+<main>
+<form class="card" id="f">
+<label>工址（表2-1 已查證收錄；未收錄請選自訂）</label><select id="zone"></select>
+<div class="row"><div><label>SSD</label><input id="ssd" type="number" step="0.01"></div><div><label>S1D</label><input id="s1d" type="number" step="0.01"></div>
+<div><label>SSM</label><input id="ssm" type="number" step="0.01"></div><div><label>S1M</label><input id="s1m" type="number" step="0.01"></div></div>
+<label>地盤分類（2.5節，VS30）</label><select id="site"><option value="1">第一類 堅實（≥270 m/s）</option><option value="2" selected>第二類 普通（180–270 m/s）</option><option value="3">第三類 軟弱（&lt;180 m/s）</option></select>
+<div class="row"><div><label>高度 hn (m)</label><input id="hn" type="number" step="0.1" value="21"></div>
+<div><label>週期 T (s，空=經驗公式）</label><input id="period" type="number" step="0.001"></div></div>
+<label>構造（經驗週期 2.6節）</label><select id="material"><option value="steel">鋼構造 0.085hn^3/4</option><option value="rc" selected>RC/SRC/偏心斜撐 0.070hn^3/4</option><option value="other">其他 0.050hn^3/4</option></select>
+<label>結構系統（表1-3 韌性容量 R）</label><select id="system">
+<option value="4.8">特殊抗彎矩構架（鋼/RC/SRC）R=4.8</option><option value="4.8">具SMRF二元系統剪力牆/偏心斜撐 R=4.8</option>
+<option value="4.8">挫屈束制支撐 R=4.8</option><option value="4.2">構架系統鋼板牆 R=4.2</option><option value="4.0">特殊鋼桁抗彎矩構架 R=4.0</option>
+<option value="3.6">構架系統RC牆（SRC邊界）R=3.6</option><option value="3.2">部分韌性抗彎矩構架（鋼）R=3.2</option>
+<option value="3.2">輕構架牆具剪力嵌版 R=3.2</option><option value="2.8">部分韌性抗彎矩構架（RC）R=2.8</option><option value="custom">自訂 R（依表1-3查值）</option></select>
+<div class="row"><div><label>R</label><input id="r" type="number" step="0.1" value="4.8"></div>
+<div><label>用途係數 I（2.8節）</label><select id="imp"><option value="1.5">第一/二類 I=1.5</option><option value="1.25">第三類 I=1.25</option><option value="1" selected>第四類 I=1.0</option></select></div>
+<div><label>αy（2.9節）</label><select id="ay"><option value="1.5" selected>RC極限強度 1.5</option><option value="1.2">鋼容許應力 1.2</option><option value="1">鋼/SRC極限設計 1.0</option></select></div>
+<div><label>阻尼比 ξ %（表3-1）</label><input id="xi" type="number" step="0.5" value="5"></div></div>
+<label>建築物全部靜載重 W（tf 或 kN）</label><input id="w" type="number" step="1" value="6000">
+<label>樓層（每行：名稱,重量,距基面高度m；由下而上）</label>
+<textarea id="floors" rows="7">1F,1000,3.5
+2F,1000,7
+3F,1000,10.5
+4F,1000,14
+5F,1000,17.5
+RF,1000,21</textarea>
+<button type="submit">計算</button>
+<button type="button" class="alt noprint" onclick="window.print()">列印 / 匯出 PDF 計算書</button>
+<p class="note">鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。</p>
+</form>
+<section>
+<div class="card"><div>設計水平總橫力 V<sub>design</sub></div><div class="big" id="v">—</div><div id="gov" class="note"></div><div id="warn"></div>
+<canvas id="chart" width="900" height="340"></canvas><p class="note">藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T</p></div>
+<div class="card" style="margin-top:16px"><h3>計算過程（條號標註）</h3><ol id="steps"></ol></div>
+<div class="card" style="margin-top:16px"><h3>地震力豎向分配（2.11節）</h3><table id="dist"><thead><tr><th>樓層</th><th>重量</th><th>高度(m)</th><th>Fx</th><th>層剪力</th></tr></thead><tbody></tbody></table></div>
+</section></main>
+<script>
+let zones=[];
+async function init(){const d=await(await fetch('/api/zones')).json();zones=d.zones;const sel=document.getElementById('zone');
+ d.taipei_basin.forEach(b=>{let o=document.createElement('option');o.value='basin:'+b.zone;o.textContent='臺北盆地 '+b.zone+'（表2-6c）';sel.append(o)});
+ zones.forEach((z,i)=>{let o=document.createElement('option');o.value=i;o.textContent=z.city+' '+z.district+(z.fault?'（鄰近'+z.fault+'）':'');sel.append(o)});
+ let o=document.createElement('option');o.value='custom';o.textContent='自訂係數（依表2-1查值輸入）';sel.append(o);
+ sel.value='0';applyZone();calc();}
+function applyZone(){const v=document.getElementById('zone').value;if(v==='custom'||v.startsWith('basin'))return;const z=zones[+v];
+ ssd.value=z.ssd;s1d.value=z.s1d;ssm.value=z.ssm;s1m.value=z.s1m;}
+zone.onchange=()=>{applyZone();calc()};
+system.onchange=()=>{if(system.value!=='custom')r.value=system.value};
+const $=id=>document.getElementById(id);
+async function calc(){const v=$('zone').value;
+ const floors=$('floors').value.trim().split('\n').filter(Boolean).map(l=>{const[a,b,c]=l.split(',');return{name:a.trim(),weight:+b,height:+c}});
+ const body={basin:v.startsWith('basin')?v.slice(6):null,ssd:+$('ssd').value,s1d:+$('s1d').value,ssm:+$('ssm').value,s1m:+$('s1m').value,
+  site:+$('site').value,damping_pct:+$('xi').value,hn:+$('hn').value||null,period:+$('period').value||null,material:$('material').value,
+  r:+$('r').value,importance:+$('imp').value,alpha_y:+$('ay').value,weight:+$('w').value,floors};
+ const res=await fetch('/api/base-shear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const o=await res.json();if(o.error){$('v').textContent=o.error;return}
+ $('v').textContent=o.v_design.toFixed(2)+'（V/W='+(o.v_design/body.weight).toFixed(4)+'）';
+ $('gov').textContent='控制：'+o.governing+'｜VD='+o.vd.toFixed(2)+' V*='+o.v_star.toFixed(2)+' VM='+o.v_m.toFixed(2)+' Ft='+o.ft.toFixed(2)+'｜T='+o.period.toFixed(3)+'s SaD='+o.sa_d.toFixed(4)+' Fu='+o.fu.toFixed(3);
+ $('warn').innerHTML=o.warnings.map(w=>'<div class="warn">'+w+'</div>').join('');
+ $('steps').innerHTML=o.steps.map(s=>'<li>'+s+'</li>').join('');
+ document.querySelector('#dist tbody').innerHTML=o.distribution.slice().reverse().map(d=>`<tr><td>${d.name}</td><td>${d.weight}</td><td>${d.height}</td><td>${d.fx.toFixed(2)}</td><td>${d.shear.toFixed(2)}</td></tr>`).join('');
+ draw(o);}
+function draw(o){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const L=60,B=40,W=c.width-L-20,H=c.height-B-20,maxT=4,maxS=Math.max(...o.spectrum.map(p=>p[2]))*1.1;
+ x.strokeStyle='#94a3b8';x.strokeRect(L,10,W,H);x.fillStyle='#334155';x.font='13px sans-serif';
+ for(let t=0;t<=4;t+=0.5){const px=L+W*t/maxT;x.fillText(t.toFixed(1),px-8,c.height-15)}
+ for(let s=0;s<=maxS;s+=0.2){const py=10+H-H*s/maxS;x.fillText(s.toFixed(1),25,py+4)}
+ x.fillText('T (s)',c.width-60,c.height-15);x.fillText('Sa (g)',5,20);
+ [[1,'#2563eb'],[2,'#dc2626']].forEach(([i,col])=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();
+  o.spectrum.forEach((p,j)=>{const px=L+W*p[0]/maxT,py=10+H-H*p[i]/maxS;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+ x.strokeStyle='#16a34a';x.beginPath();const px=L+W*Math.min(o.period,maxT)/maxT;x.moveTo(px,10);x.lineTo(px,10+H);x.stroke();}
+$('f').onsubmit=e=>{e.preventDefault();calc()};
+init();
+</script></body></html>

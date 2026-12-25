@@ -1,0 +1,13 @@
+[Unit]
+Description=Taiwan Seismic Design (Rust axum)
+After=network.target
+
+[Service]
+ExecStart=%h/projects/taiwan-seismic-design/target/release/taiwan-seismic-design
+WorkingDirectory=%h/projects/taiwan-seismic-design
+Environment=IDLE_TIMEOUT_SECS=600
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

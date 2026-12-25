@@ -1,0 +1,19 @@
+[package]
+name = "taiwan-seismic-design"
+version = "0.1.0"
+edition = "2021"
+description = "台灣建築物耐震設計規範地震力與反應譜計算：Rust axum 單一服務"
+license = "MIT"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
