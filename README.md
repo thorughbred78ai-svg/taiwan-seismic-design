@@ -167,3 +167,10 @@ curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/
 - **UI/UX**: tabs (basic design / advanced analysis / school evaluation / code search), one-click example loading, field tooltips, result cards, responsive layout.
 - **Internationalization**: instant Traditional Chinese / English switching (full interface: forms / dropdown options / tooltips / result steps / advanced and school results / code-search source fields / API error messages are all bilingual; official Chinese names of townships/districts and faults are retained), with the preference stored in localStorage. Switching automatically recalculates and redraws displayed results.
 - School evaluation conclusions and retrofit design must be certified by a professional engineer; this tool is a preliminary reference.
+
+<!-- related-projects -->
+## 相關專案 / Related projects
+
+- 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
+- 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
+- 創作者 / Creator: HHHuang（MIT License）
