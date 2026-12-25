@@ -7,11 +7,27 @@ main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;max-widt
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #e2e8f0;padding:5px 8px;text-align:right}th{background:#f1f5f9}td:first-child,th:first-child{text-align:left}
 .big{font-size:26px;font-weight:700;color:#14532d}.warn{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-size:13px;margin:8px 0}
 ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size:12px;color:#64748b;line-height:1.6}
-@media print{header,form .noprint{display:none}main{grid-template-columns:1fr}}</style></head><body>
-<header><h1>台灣耐震設計地震力與反應譜計算</h1><p>依《建築物耐震設計規範及解說》（111年修正、113年部分修正）靜力分析方法 · 創作者 HHHuang · 初步設計參考，須經技師簽證</p></header>
-<main>
+@media print{header,form .noprint{display:none}main{grid-template-columns:1fr}}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0;max-width:1300px;margin:auto}
+nav.tabs button{width:auto;margin:0;padding:9px 16px;background:#e2e8f0;color:#1c2733}
+nav.tabs button.on{background:#15803d;color:#fff}
+.lang{float:right}.lang button{width:auto;margin:0 0 0 6px;padding:6px 12px;background:#ffffff22;color:#fff;border:1px solid #fff8}
+.panel{display:none}.panel.on{display:block}
+section.wide{max-width:1300px;margin:auto;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.result{font-size:15px;line-height:1.8}.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#dcfce7;color:#14532d;font-weight:700}
+.codeitem{border-bottom:1px solid #e2e8f0;padding:10px 0}.codeitem b{color:#14532d}
+</style></head><body>
+<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計地震力與反應譜計算</h1><p>依《建築物耐震設計規範及解說》（111年修正、113年部分修正）靜力分析方法 · 創作者 HHHuang · 初步設計參考，須經技師簽證</p></header>
+<nav class="tabs">
+<button data-tab="basic" class="on" onclick="showTab('basic')" data-i18n="tab_basic">基本設計</button>
+<button data-tab="advanced" onclick="showTab('advanced')" data-i18n="tab_adv">進階分析</button>
+<button data-tab="school" onclick="showTab('school')" data-i18n="tab_school">學校評估</button>
+<button data-tab="code" onclick="showTab('code')" data-i18n="tab_code">規範查詢</button>
+<button onclick="loadExample()" data-i18n="example">範例一鍵載入</button></nav>
+<div id="panel-basic" class="panel on"><main>
 <form class="card" id="f">
-<label>工址搜尋（全台327鄉鎮市區，表2-1）</label><input id="zsearch" placeholder="輸入縣市或區名，如：花蓮、龍潭">
+<label title="表2-1全國327鄉鎮市區">工址搜尋（全台327鄉鎮市區，表2-1）</label><input id="zsearch" placeholder="輸入縣市或區名，如：花蓮、龍潭">
 <div class="row"><div><label>縣市</label><select id="city"></select></div>
 <div><label>鄉鎮市區</label><select id="zone"></select></div></div>
 <div id="faultnote" class="note"></div>
@@ -30,7 +46,7 @@ ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size
 <div><label>用途係數 I（2.8節）</label><select id="imp"><option value="1.5">第一/二類 I=1.5</option><option value="1.25">第三類 I=1.25</option><option value="1" selected>第四類 I=1.0</option></select></div>
 <div><label>αy（2.9節）</label><select id="ay"><option value="1.5" selected>RC極限強度 1.5</option><option value="1.2">鋼容許應力 1.2</option><option value="1">鋼/SRC極限設計 1.0</option></select></div>
 <div><label>阻尼比 ξ %（表3-1）</label><input id="xi" type="number" step="0.5" value="5"></div></div>
-<label>建築物全部靜載重 W（tf 或 kN）</label><input id="w" type="number" step="1" value="6000">
+<label title="W：全部靜載重，單位與V一致">建築物全部靜載重 W（tf 或 kN）</label><input id="w" type="number" step="1" value="6000">
 <label>樓層（每行：名稱,重量,高度m,層勁度,降伏層剪力；勁度/降伏供進階分析）</label>
 <textarea id="floors" rows="7">1F,1000,3.5,250000,900
 2F,1000,7,240000,850
@@ -39,9 +55,6 @@ ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size
 5F,1000,17.5,210000,600
 RF,1000,21,200000,500</textarea>
 <button type="submit">計算</button>
-<button type="button" class="alt noprint" onclick="modal()">多振態反應譜分析（CQC）</button>
-<button type="button" class="alt noprint" onclick="pushover()">Pushover 容量曲線（簡化）</button>
-<button type="button" class="alt noprint" onclick="sdof()">SDOF 歷時分析（Newmark）</button>
 <button type="button" class="alt noprint" onclick="window.print()">列印 / 匯出 PDF 計算書</button>
 <p class="note">鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。</p>
 </form>
@@ -49,9 +62,50 @@ RF,1000,21,200000,500</textarea>
 <div class="card"><div>設計水平總橫力 V<sub>design</sub></div><div class="big" id="v">—</div><div id="gov" class="note"></div><div id="warn"></div>
 <canvas id="chart" width="900" height="340"></canvas><p class="note">藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T</p></div>
 <div class="card" style="margin-top:16px"><h3>計算過程（條號標註）</h3><ol id="steps"></ol></div>
-<div class="card" style="margin-top:16px"><h3>進階分析結果</h3><div id="adv" class="note">多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）</div><canvas id="advchart" width="900" height="300"></canvas></div>
 <div class="card" style="margin-top:16px"><h3>地震力豎向分配（2.11節）</h3><table id="dist"><thead><tr><th>樓層</th><th>重量</th><th>高度(m)</th><th>Fx</th><th>層剪力</th></tr></thead><tbody></tbody></table></div>
-</section></main>
+</section></main></div>
+
+<div id="panel-advanced" class="panel"><section class="wide"><div class="card">
+<h3 data-i18n="tab_adv">進階分析</h3>
+<p class="note" data-i18n="adv_note">使用基本設計頁的工址與樓層資料（名稱,重量,高度,層勁度,降伏層剪力）</p>
+<button class="alt" onclick="modal()" data-i18n="btn_modal">多振態反應譜分析（CQC）</button>
+<button class="alt" onclick="pushover()" data-i18n="btn_push">Pushover 容量曲線（簡化）</button>
+<button class="alt" onclick="sdof()" data-i18n="btn_sdof">SDOF 歷時分析（Newmark）</button>
+</div><div class="card" style="margin-top:16px"><h3>進階分析結果</h3><div id="adv" class="note">多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）</div><canvas id="advchart" width="900" height="300"></canvas></div>
+</section></div>
+
+<div id="panel-school" class="panel"><section class="wide"><div class="grid2">
+<div class="card"><h3 data-i18n="prelim">校舍耐震初步評估（Is=E×Q）</h3>
+<label title="基本耐震性能，依初評表由柱/牆斷面積計算或直接輸入" data-i18n="e_label">基本耐震性能 E</label>
+<input id="sc_e" type="number" step="0.1" value="120">
+<label data-i18n="q1">q1 平面及立面對稱性</label><select id="sc_q1"><option value="1.05">無凹角無不規則 1.05</option><option value="1" selected>凹角&lt;15% 1.0</option><option value="0.95">凹角≥15% 0.95</option></select>
+<label data-i18n="q2">q2 軟弱層顯著性</label><select id="sc_q2"><option value="1" selected>牆中斷&lt;1/3：1.0</option><option value="0.9">1/3–2/3：0.9</option><option value="0.8">≥2/3：0.8</option></select>
+<label data-i18n="q3">q3 裂縫鏽蝕滲水</label><select id="sc_q3"><option value="1" selected>無 1.0</option><option value="0.95">稍有 0.95</option><option value="0.9">嚴重 0.9</option></select>
+<label data-i18n="q4">q4 變形程度</label><select id="sc_q4"><option value="1" selected>無明顯變形 1.0</option><option value="0.9">明顯變形 0.9</option></select>
+<label data-i18n="q5">q5 平面耐震性</label><select id="sc_q5"><option value="1" selected>走廊外無柱 1.0</option><option value="1.1">單走廊廊外有柱/中間走廊 1.1</option><option value="1.2">雙走廊廊外有柱 1.2</option></select>
+<label data-i18n="q6">q6 短柱嚴重性</label><select id="sc_q6"><option value="1" selected>短柱&lt;50%：1.0</option><option value="0.9">短柱≥50%：0.9</option></select>
+<button onclick="schoolPrelim()" data-i18n="btn_prelim">計算初評 Is</button>
+<div id="sc_prelim_out" class="result"></div>
+<p class="note" data-i18n="prelim_note">Is&lt;80 確有疑慮優先詳評；80–100 有疑慮；≥100 尚無疑慮。依國教署106年初評作業規範/NCREE，結論須經技師簽證。</p></div>
+
+<div class="card"><h3 data-i18n="detail">校舍耐震詳細評估（CDR）與補強</h3>
+<label title="容量譜法求得之耐震容量地表加速度" data-i18n="cap">容量 PGA (g)</label><input id="sc_cap" type="number" step="0.01" value="0.24">
+<label data-i18n="dem">475年需求 PGA (g)</label><input id="sc_dem" type="number" step="0.01" value="0.32">
+<label data-i18n="imp">用途係數 I（學校1.5）</label><input id="sc_imp" type="number" step="0.05" value="1.5">
+<label data-i18n="areas">各層樓地板面積 m²（逗號分隔，供試驗數量）</label><input id="sc_areas" value="500,1000,1000">
+<label data-i18n="unit">補強單價 元/m²（現行值輸入；108年原則≤4,000）</label><input id="sc_unit" type="number" step="100" value="4000">
+<button onclick="schoolDetail()" data-i18n="btn_detail">計算 CDR / 試驗數量 / 經費概估</button>
+<div id="sc_detail_out" class="result"></div>
+<p class="note" data-i18n="detail_note">CDR≥1合格、&lt;1補強或拆建、&lt;0.5高震損風險優先；補強目標CDR≥1。詳評與補強設計須經技師簽證。</p></div>
+</div></section></div>
+
+<div id="panel-code" class="panel"><section class="wide"><div class="card">
+<h3 data-i18n="code_title">台灣耐震設計分析規範關鍵字查詢</h3>
+<div class="row"><input id="code_q" placeholder="關鍵字，如：反應譜 / base shear / CDR / 短柱">
+<button style="margin:0" onclick="codeSearch()" data-i18n="btn_search">查詢</button></div>
+<div id="code_out"></div>
+<p class="note" data-i18n="code_note">摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文。</p>
+</div></section></div>
 <script>
 let zones=[],basin=[];
 async function init(){const d=await(await fetch('/api/zones')).json();zones=d.zones;basin=d.taipei_basin;
@@ -126,6 +180,63 @@ async function sdof(){const t=parseFloat($('period').value)||0.6;
  if(o.error){$('adv').textContent=o.error;return}
  $('adv').innerHTML='<b>SDOF Newmark（T='+t+'s，內建衰減正弦波0.4g）</b> 峰值位移='+(o.peak_disp_m*100).toFixed(2)+'cm 峰值速度='+o.peak_vel_m_s.toFixed(3)+'m/s 峰值絕對加速度='+o.peak_abs_accel_g.toFixed(3)+'g<br>'+o.note;
  drawXY(o.series.map(p=>[p[0],p[1]]),'t(s)','u(m)');}
+
+// ---- tabs / i18n / school / code search ----
+let LANG=localStorage.getItem('tsd_lang')||'zh';
+const I18N={
+ title:{zh:'台灣耐震設計地震力與反應譜計算',en:'Taiwan Seismic Design: Base Shear & Response Spectrum'},
+ tab_basic:{zh:'基本設計',en:'Basic Design'},tab_adv:{zh:'進階分析',en:'Advanced Analysis'},
+ tab_school:{zh:'學校評估',en:'School Evaluation'},tab_code:{zh:'規範查詢',en:'Code Search'},
+ example:{zh:'範例一鍵載入',en:'Load Example'},
+ adv_note:{zh:'使用基本設計頁的工址與樓層資料（名稱,重量,高度,層勁度,降伏層剪力）',en:'Uses site and story data from Basic Design (name,weight,height,stiffness,yield shear)'},
+ btn_modal:{zh:'多振態反應譜分析（CQC）',en:'Modal Response Spectrum (CQC)'},
+ btn_push:{zh:'Pushover 容量曲線（簡化）',en:'Pushover Capacity Curve (simplified)'},
+ btn_sdof:{zh:'SDOF 歷時分析（Newmark）',en:'SDOF Time History (Newmark)'},
+ prelim:{zh:'校舍耐震初步評估（Is=E×Q）',en:'School Preliminary Evaluation (Is=E×Q)'},
+ e_label:{zh:'基本耐震性能 E',en:'Basic seismic performance E'},
+ q1:{zh:'q1 平面及立面對稱性',en:'q1 Plan/vertical symmetry'},q2:{zh:'q2 軟弱層顯著性',en:'q2 Soft story'},
+ q3:{zh:'q3 裂縫鏽蝕滲水',en:'q3 Cracking/corrosion'},q4:{zh:'q4 變形程度',en:'q4 Deformation'},
+ q5:{zh:'q5 平面耐震性',en:'q5 Plan seismicity'},q6:{zh:'q6 短柱嚴重性',en:'q6 Short columns'},
+ btn_prelim:{zh:'計算初評 Is',en:'Compute Is'},
+ prelim_note:{zh:'Is<80 確有疑慮優先詳評；80–100 有疑慮；≥100 尚無疑慮。依國教署106年初評作業規範/NCREE，結論須經技師簽證。',en:'Is<80 serious concern (detailed eval first); 80–100 concern; ≥100 acceptable. Per MOE 2017/NCREE; engineer certification required.'},
+ detail:{zh:'校舍耐震詳細評估（CDR）與補強',en:'School Detailed Evaluation (CDR) & Retrofit'},
+ cap:{zh:'容量 PGA (g)',en:'Capacity PGA (g)'},dem:{zh:'475年需求 PGA (g)',en:'475-yr Demand PGA (g)'},
+ imp:{zh:'用途係數 I（學校1.5）',en:'Importance I (schools 1.5)'},
+ areas:{zh:'各層樓地板面積 m²（逗號分隔，供試驗數量）',en:'Floor areas m² (comma-separated, for test counts)'},
+ unit:{zh:'補強單價 元/m²（現行值輸入；108年原則≤4,000）',en:'Retrofit unit cost NT$/m² (enter current; ≤4,000 in 2019)'},
+ btn_detail:{zh:'計算 CDR / 試驗數量 / 經費概估',en:'Compute CDR / Tests / Cost'},
+ detail_note:{zh:'CDR≥1合格、<1補強或拆建、<0.5高震損風險優先；補強目標CDR≥1。詳評與補強設計須經技師簽證。',en:'CDR≥1 pass, <1 retrofit/rebuild, <0.5 high risk priority; target CDR≥1. Engineer certification required.'},
+ code_title:{zh:'台灣耐震設計分析規範關鍵字查詢',en:'Taiwan Seismic Code Keyword Search'},
+ btn_search:{zh:'查詢',en:'Search'},
+ code_note:{zh:'摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文。',en:'Summaries only, not full code text; follow the latest official code.'},
+};
+function setLang(l){LANG=l;localStorage.setItem('tsd_lang',l);
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[k])el.textContent=I18N[k][l]});
+ document.documentElement.lang=l==='en'?'en':'zh-Hant';}
+function showTab(t){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+t));
+ document.querySelectorAll('nav.tabs button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));}
+function loadExample(){showTab('basic');
+ document.getElementById('city').value='桃園市';fillDistricts();calc();
+ document.getElementById('sc_e').value=120;schoolPrelim();schoolDetail();}
+async function schoolPrelim(){const body={e:+$('sc_e').value,q1:+$('sc_q1').value,q2:+$('sc_q2').value,q3:+$('sc_q3').value,q4:+$('sc_q4').value,q5:+$('sc_q5').value,q6:+$('sc_q6').value};
+ const o=await postAdv('/api/school/prelim',body);
+ $('sc_prelim_out').innerHTML=o.error?o.error:
+  `<p>Q=${o.q.toFixed(3)}　<b>Is=${o.is.toFixed(1)}</b>　<span class="badge">${o.level}</span></p><p>${o.advice}</p><p class="note">${o.thresholds}</p>`;}
+async function schoolDetail(){const body={capacity_pga_g:+$('sc_cap').value,demand_pga_g:+$('sc_dem').value,importance:+$('sc_imp').value,
+  floor_areas_m2:$('sc_areas').value.split(',').map(x=>+x).filter(x=>x>0),unit_cost_ntd_m2:+$('sc_unit').value};
+ const o=await postAdv('/api/school/detail',body);
+ if(o.error){$('sc_detail_out').textContent=o.error;return}
+ $('sc_detail_out').innerHTML=`<p><b>CDR=${o.cdr.toFixed(3)}</b>　<span class="badge">${o.level}</span></p><p>${o.advice}（${o.target}）</p>
+ <p>${LANG==='en'?'Tests':'材料試驗'}：${LANG==='en'?'cores':'鑽心'} ${o.tests_total.cores}、${LANG==='en'?'chloride':'氯離子'} ${o.tests_total.chloride}、${LANG==='en'?'carbonation':'中性化'} ${o.tests_total.carbonation}</p>
+ <p>${LANG==='en'?'Cost estimate':'經費概估'}：${o.cost_estimate.area_m2} m² × ${o.cost_estimate.unit_cost_ntd_m2} = <b>NT$ ${o.cost_estimate.total_ntd.toLocaleString()}</b></p>
+ <table><tr><th>${LANG==='en'?'Method':'工法'}</th><th>${LANG==='en'?'Applicable':'適用'}</th><th>${LANG==='en'?'Limits':'限制'}</th></tr>
+ ${o.methods.map(m=>`<tr><td>${LANG==='en'?m.en:m.method}</td><td style="text-align:left">${m['適用']}</td><td style="text-align:left">${m['限制']}</td></tr>`).join('')}</table>`;}
+async function codeSearch(){const q=$('code_q').value.trim();
+ const o=await(await fetch('/api/code-search?q='+encodeURIComponent(q))).json();
+ $('code_out').innerHTML=`<p class="note">${o.count} / ${o.total}</p>`+o.results.map(r=>
+  `<div class="codeitem"><b>${r.id} ${LANG==='en'?r.title_en:r.title_zh}</b> <span class="note">${r.ref}</span><br>${LANG==='en'?r.summary_en:r.summary_zh}</div>`).join('');}
+document.getElementById('code_q').addEventListener('keydown',e=>{if(e.key==='Enter')codeSearch()});
+setLang(LANG);
 
 init();
 </script></body></html>

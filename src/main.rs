@@ -432,6 +432,150 @@ async fn api_pushover(Json(inp): Json<PushoverInput>) -> impl IntoResponse {
         Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error":e}))).into_response() }
 }
 
+
+// ---- 學校耐震初評/詳評 + 規範關鍵字查詢 ----
+// 依據：教育部國教署校舍耐震能力初步評估作業規範（106年）、NCREE 校舍初評方法、
+// 詳評容量需求比 CDR（容量譜法 TEASPA）、材料試驗取樣數量（詳評契約範本）。
+#[derive(Deserialize)]
+struct SchoolPrelimInput {
+    #[serde(default)] e: Option<f64>,           // 基本耐震性能 E（直接輸入）
+    #[serde(default)] a_c: f64, #[serde(default)] a_rcw: f64, // 一樓柱/RC牆斷面積 cm2
+    #[serde(default)] a_bw4: f64, #[serde(default)] a_bw3: f64, // 磚牆四面/三面圍束 cm2
+    #[serde(default)] floor_area_cm2: f64,      // 二樓以上樓地板總面積 cm2
+    #[serde(default)] z_code: f64,              // 震區係數
+    #[serde(default="d_one")] q1: f64, #[serde(default="d_one")] q2: f64,
+    #[serde(default="d_one")] q3: f64, #[serde(default="d_one")] q4: f64,
+    #[serde(default="d_one")] q5: f64, #[serde(default="d_one")] q6: f64,
+}
+fn d_one() -> f64 { 1.0 }
+fn school_prelim(inp: &SchoolPrelimInput) -> Result<serde_json::Value, String> {
+    let e = if let Some(e) = inp.e { e } else {
+        if inp.floor_area_cm2 <= 0.0 || inp.z_code <= 0.0 { return Err("請輸入 E，或柱/牆斷面積+樓地板面積+震區係數".into()); }
+        // E = (0.5*Ac + 5*ARCW + 8*ABW4 + 4*ABW3) / (Af * Zcode) * 10 （NCREE 初評表，單位強度法簡化式）
+        (0.5*inp.a_c + 5.0*inp.a_rcw + 8.0*inp.a_bw4 + 4.0*inp.a_bw3) / (inp.floor_area_cm2 * inp.z_code) * 10.0
+    };
+    let qs = [inp.q1, inp.q2, inp.q3, inp.q4, inp.q5, inp.q6];
+    if qs.iter().any(|q| *q <= 0.0 || *q > 1.5) { return Err("q1–q6 調整因子須為正值（依初評表查值）".into()); }
+    let q: f64 = qs.iter().product();
+    let is = e * q;
+    let (level, advice) = if is < 80.0 { ("確有疑慮", "耐震能力不足、嚴重損壞疑慮，優先辦理詳細評估") }
+        else if is < 100.0 { ("有疑慮", "耐震能力不足疑慮，排入詳細評估") }
+        else { ("尚無疑慮", "尚無耐震安全疑慮，定期檢視維護") };
+    Ok(serde_json::json!({"e":e,"q":q,"is":is,"level":level,"advice":advice,
+        "q_factors":{"q1_symmetry":inp.q1,"q2_soft_story":inp.q2,"q3_crack_corrosion":inp.q3,"q4_deformation":inp.q4,"q5_plan":inp.q5,"q6_short_column":inp.q6},
+        "thresholds":"Is<80 確有疑慮優先詳評；80–100 有疑慮；≥100 尚無疑慮（475年回歸期）",
+        "note":"初評僅供篩選排序，結論須經專業技師評估簽證；q 值依國教署106年初評作業規範/NCREE初評表查值"}))
+}
+async fn api_school_prelim(Json(inp): Json<SchoolPrelimInput>) -> impl IntoResponse {
+    match school_prelim(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>(StatusCode::BAD_REQUEST,Json(serde_json::json!({"error":e}))).into_response() }
+}
+
+#[derive(Deserialize)]
+struct SchoolDetailInput {
+    capacity_pga_g: f64, demand_pga_g: f64, #[serde(default="d_i")] importance: f64,
+    #[serde(default)] floor_areas_m2: Vec<f64>,   // 各層樓地板面積
+    #[serde(default)] total_area_m2: f64,
+    #[serde(default)] unit_cost_ntd_m2: Option<f64>, // 補強單價（使用者輸入現行值）
+    #[serde(default)] stories: u32,
+}
+fn school_detail(inp: &SchoolDetailInput) -> Result<serde_json::Value, String> {
+    if inp.capacity_pga_g <= 0.0 || inp.demand_pga_g <= 0.0 || inp.importance <= 0.0 { return Err("容量/需求PGA與用途係數須大於0".into()); }
+    let cdr = inp.capacity_pga_g / (inp.demand_pga_g * inp.importance);
+    let (level, advice) = if cdr >= 1.0 { ("合格", "耐震容量達需求，無須補強") }
+        else if cdr >= 0.5 { ("不合格", "須補強（目標 CDR≥1）或拆建評估") }
+        else { ("高震損風險", "優先處理：補強或拆建，必要時限制使用") };
+    // 材料試驗數量（詳評契約範本）：鑽心 每層 A≤600 至少3，A>600 N=3+(A-600)/400 無條件進位；氯離子每層至少1；中性化同鑽心；保護層/鋼筋探測梁柱各至少3處
+    let mut tests = vec![];
+    let (mut tc, mut tcl, mut tcover) = (0u32, 0u32, 0u32);
+    for (i,a) in inp.floor_areas_m2.iter().enumerate() {
+        if *a <= 0.0 { return Err("各層面積須大於0".into()); }
+        let cores = if *a <= 600.0 { 3 } else { 3 + ((*a-600.0)/400.0).ceil() as u32 };
+        tc += cores; tcl += 1; tcover += 6;
+        tests.push(serde_json::json!({"floor":i+1,"area_m2":a,"cores":cores,"chloride":1,"carbonation":cores,"cover_beam_column_each":3,"rebar_scan_beam_column_each":3}));
+    }
+    let area = if inp.total_area_m2 > 0.0 { inp.total_area_m2 } else { inp.floor_areas_m2.iter().sum() };
+    let unit = inp.unit_cost_ntd_m2.unwrap_or(4000.0);
+    let methods = serde_json::json!([
+        {"method":"擴柱","en":"Column jacketing","適用":"柱強度/韌性不足","優點":"施工單純、影響空間小","限制":"增重、基礎負擔增加"},
+        {"method":"翼牆","en":"Wing walls","適用":"柱兩側增設、提升強度勁度","優點":"效果佳、常見於校舍","限制":"開窗面受限、短柱效應注意"},
+        {"method":"剪力牆","en":"Shear walls","適用":"整體強度勁度大幅不足","優點":"提升最大","限制":"基礎補強、平面配置影響"},
+        {"method":"鋼斜撐","en":"Steel braces","適用":"勁度不足、採光需求","優點":"乾式施工、工期短","限制":"接頭設計、挫屈"},
+        {"method":"碳纖維包覆","en":"CFRP wrapping","適用":"柱韌性/剪力補強","優點":"不增斷面、施工快","限制":"防火、防撞、強度提升有限"},
+        {"method":"隔震/消能","en":"Isolation/damping","適用":"重要建築","優點":"降低地震力","限制":"六層以下一般校舍不宜、造價高"}]);
+    Ok(serde_json::json!({"cdr":cdr,"level":level,"advice":advice,
+        "target":"補強後 CDR≥1","tests_per_floor":tests,
+        "tests_total":{"cores":tc,"chloride":tcl,"carbonation":tc,"cover_points":tcover},
+        "methods":methods,
+        "cost_estimate":{"area_m2":area,"unit_cost_ntd_m2":unit,"total_ntd":area*unit,
+            "basis":"補強單價原則≤4,000元/m²（108年）；現行單價請以使用者輸入為準，修復費另計"},
+        "note":"詳評以容量譜法（TEASPA）求容量PGA；結論與補強設計須經專業技師簽證。CDR<0.5為計畫分流優先，非拆除硬門檻"}))
+}
+async fn api_school_detail(Json(inp): Json<SchoolDetailInput>) -> impl IntoResponse {
+    match school_detail(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>(StatusCode::BAD_REQUEST,Json(serde_json::json!({"error":e}))).into_response() }
+}
+
+// 規範摘要庫（摘要非全文；來源：建築物耐震設計規範及解說111年修正/113年部分修正、校舍評估相關規定）
+struct CodeEntry { id:&'static str, title_zh:&'static str, title_en:&'static str, ref_:&'static str, keywords:&'static str, summary_zh:&'static str, summary_en:&'static str }
+const CODE_ENTRIES: &[CodeEntry] = &[
+CodeEntry{id:"1.1",title_zh:"耐震設計基本原則",title_en:"Seismic design philosophy",ref_:"規範第1章",keywords:"原則 中震不壞 大震不倒 philosophy",summary_zh:"中度地震保持彈性、設計地震容許塑性變形但韌性需求不超過容量、最大考量地震不崩塌。",summary_en:"Elastic under moderate quakes, ductile yielding under design quake, no collapse under MCE."},
+CodeEntry{id:"1.3",title_zh:"結構系統與韌性容量R",title_en:"Structural systems and ductility R",ref_:"表1-3",keywords:"R 韌性容量 結構系統 抗彎矩構架 剪力牆 ductility",summary_zh:"依系統別查R：特殊抗彎矩構架4.8、二元系統4.8、RC牆3.6等。",summary_en:"R by system: SMRF 4.8, dual system 4.8, RC wall 3.6, etc."},
+CodeEntry{id:"1.6",title_zh:"平面立面不規則性",title_en:"Plan/vertical irregularity",ref_:"1.6節 表1-2",keywords:"不規則 凹角 軟弱層 扭矩 irregularity soft story",summary_zh:"凹角、軟弱層、扭矩不規則等判定與設計要求。",summary_en:"Re-entrant corner, soft story and torsional irregularity checks."},
+CodeEntry{id:"2.1",title_zh:"靜力與動力分析適用範圍",title_en:"Static vs dynamic analysis scope",ref_:"2.1節",keywords:"靜力 動力 50m 15層 static dynamic",summary_zh:"靜力適用高度未達50m或未達15層規則性建築；其餘動力分析。",summary_en:"Static method for regular buildings <50m or <15 stories; otherwise dynamic."},
+CodeEntry{id:"2.2",title_zh:"設計水平總橫力V",title_en:"Design base shear V",ref_:"式2-1~2-3",keywords:"地震力 基底剪力 V VD base shear",summary_zh:"VD=I/(1.4αy)·(SaD/Fu)m·W，另檢核V*與VM取大。",summary_en:"VD=I/(1.4αy)·(SaD/Fu)m·W, checked against V* and VM."},
+CodeEntry{id:"2.3",title_zh:"震區劃分與譜係數",title_en:"Seismic zones and spectral coefficients",ref_:"表2-1",keywords:"震區 SSD S1D SSM S1M 鄉鎮市區 zone",summary_zh:"全國327鄉鎮市區475/2500年短週期與1秒譜加速度係數。",summary_en:"SSD/S1D/SSM/S1M for all 327 townships/districts."},
+CodeEntry{id:"2.3f",title_zh:"鄰近斷層工址",title_en:"Near-fault sites",ref_:"表2-3-1~2-3-4",keywords:"斷層 近斷層 距離內插 fault",summary_zh:"鄰近活動斷層依距離內插譜係數，13組斷層。",summary_en:"Near-fault coefficients interpolated by distance, 13 fault groups."},
+CodeEntry{id:"2.5",title_zh:"工址地盤分類與放大係數",title_en:"Site class and amplification Fa/Fv",ref_:"2.5節 表2-4",keywords:"地盤 VS30 Fa Fv 放大 site class",summary_zh:"第一類≥270、第二類180–270、第三類<180 m/s；Fa/Fv依表內插。",summary_en:"Site classes by VS30; Fa/Fv interpolated from tables."},
+CodeEntry{id:"2.6",title_zh:"基本振動週期",title_en:"Fundamental period",ref_:"2.6節",keywords:"週期 經驗公式 hn period",summary_zh:"鋼0.085hn^3/4、RC0.070hn^3/4、其他0.050hn^3/4；動力週期上限1.4倍。",summary_en:"Empirical period formulas; dynamic period capped at 1.4× empirical."},
+CodeEntry{id:"2.7",title_zh:"臺北盆地微分區",title_en:"Taipei Basin micro-zones",ref_:"2.7節 表2-6",keywords:"臺北盆地 微分區 SDS T0 basin",summary_zh:"三微分區SDS=0.6、SMS=0.8，T0=1.60/1.30/1.05s。",summary_en:"Three basin zones, SDS=0.6, SMS=0.8, T0=1.60/1.30/1.05s."},
+CodeEntry{id:"2.8",title_zh:"用途係數I",title_en:"Importance factor I",ref_:"2.8節",keywords:"用途係數 重要性 學校 醫院 importance",summary_zh:"第一/二類1.5、第三類1.25、第四類1.0；學校屬第二類。",summary_en:"I=1.5/1.25/1.0 by occupancy; schools are category 2."},
+CodeEntry{id:"2.9",title_zh:"韌性折減Fu與αy",title_en:"Ductility reduction Fu and αy",ref_:"2.9節 式2-10~2-12",keywords:"Fu Ra 折減 alpha_y ductility reduction",summary_zh:"Ra=1+(R-1)/1.5（盆地/2）；Fu依週期與T0分段；αy RC1.5、鋼1.2/1.0。",summary_en:"Ra and Fu period-dependent reduction; αy by material/design method."},
+CodeEntry{id:"2.10",title_zh:"最小設計地震力V*與VM",title_en:"Minimum design forces V* and VM",ref_:"2.10節",keywords:"V* VM 中小度 最大考量 避免降伏 崩塌 minimum",summary_zh:"V*中小度地震避免降伏、VM最大考量避免崩塌，與VD取大。",summary_en:"V* avoids yielding, VM avoids collapse; governing is the maximum."},
+CodeEntry{id:"2.11",title_zh:"地震力豎向分配",title_en:"Vertical distribution of seismic force",ref_:"2.11節 式2-14/2-15",keywords:"豎向分配 Ft 屋頂集中橫力 Fx distribution",summary_zh:"Ft=0.07TV≤0.25V（T>0.7s）；Fx依重量×高度分配。",summary_en:"Ft top force and Fx distributed by weight×height."},
+CodeEntry{id:"2.12",title_zh:"層間位移角限制",title_en:"Story drift limits",ref_:"第2章",keywords:"層間位移角 drift 位移限制",summary_zh:"設計地震下層間變位角限制，依規範值檢核。",summary_en:"Inter-story drift ratio limits under design earthquake."},
+CodeEntry{id:"3.1",title_zh:"動力分析方法",title_en:"Dynamic analysis method",ref_:"第3章",keywords:"動力 多振態 反應譜疊加 CQC SRSS modal",summary_zh:"多振態反應譜疊加，振態數與疊加法則依規範；基底剪力縮放檢核。",summary_en:"Modal response spectrum analysis with base shear scaling."},
+CodeEntry{id:"3.2",title_zh:"阻尼修正BS/B1",title_en:"Damping modification BS/B1",ref_:"表3-1",keywords:"阻尼 damping BS B1",summary_zh:"ξ=5%為1.0；ξ=10% BS=1.33、B1=1.25，表內插。",summary_en:"Damping factors interpolated; 1.0 at 5% damping."},
+CodeEntry{id:"3.3",title_zh:"意外扭矩",title_en:"Accidental torsion",ref_:"第3章",keywords:"扭矩 意外扭矩 torsion eccentricity",summary_zh:"質量中心偏移意外扭矩之動力效應計入。",summary_en:"Accidental eccentricity torsional effects included."},
+CodeEntry{id:"4",title_zh:"非結構構材與設備",title_en:"Nonstructural components",ref_:"第4章",keywords:"非結構 設備 固定 nonstructural",summary_zh:"非結構牆、設備與管線之耐震設計與固定。",summary_en:"Seismic design and anchorage of nonstructural components."},
+CodeEntry{id:"5",title_zh:"雜項工作物",title_en:"Miscellaneous structures",ref_:"第5章",keywords:"雜項工作物 水塔 招牌 miscellaneous",summary_zh:"水塔、招牌、圍牆等雜項工作物地震力。",summary_en:"Seismic forces for tanks, signs, walls and similar structures."},
+CodeEntry{id:"6",title_zh:"既有建築耐震評估",title_en:"Existing building evaluation",ref_:"第6章",keywords:"既有建築 評估 補強 existing evaluation retrofit",summary_zh:"既有建築耐震能力評估與補強原則。",summary_en:"Evaluation and retrofit principles for existing buildings."},
+CodeEntry{id:"7",title_zh:"隔震建築設計",title_en:"Seismically isolated buildings",ref_:"第7章",keywords:"隔震 支承 位移 isolation bearing",summary_zh:"隔震層設計位移、等效阻尼與檢核。",summary_en:"Isolation design displacement and effective damping."},
+CodeEntry{id:"8",title_zh:"消能建築設計",title_en:"Energy-dissipation buildings",ref_:"第8章",keywords:"消能 阻尼器 damper energy dissipation",summary_zh:"消能元件等效阻尼與設計要求。",summary_en:"Dampers and equivalent damping requirements."},
+CodeEntry{id:"9",title_zh:"工址地盤與液化",title_en:"Site soil and liquefaction",ref_:"相關章節",keywords:"液化 地盤 土壤 liquefaction soil",summary_zh:"液化潛勢評估與地盤改良考量。",summary_en:"Liquefaction potential assessment and ground improvement."},
+CodeEntry{id:"10",title_zh:"基礎耐震設計",title_en:"Foundation seismic design",ref_:"相關章節",keywords:"基礎 樁 foundation pile",summary_zh:"基礎與樁之地震力傳遞與檢核。",summary_en:"Foundation and pile seismic load transfer checks."},
+CodeEntry{id:"11",title_zh:"鋼結構韌性設計",title_en:"Steel ductile design",ref_:"相關規範",keywords:"鋼結構 韌性 接頭 steel ductile",summary_zh:"鋼構架韌性細部、強柱弱梁與接頭要求。",summary_en:"Steel frame ductile detailing and strong-column weak-beam."},
+CodeEntry{id:"12",title_zh:"RC韌性設計",title_en:"RC ductile design",ref_:"混凝土結構設計規範",keywords:"RC 圍束 箍筋 塑鉸 confinement",summary_zh:"柱圍束、梁柱接頭剪力與塑鉸區細部。",summary_en:"Confinement, joint shear and plastic hinge detailing."},
+CodeEntry{id:"13",title_zh:"短柱效應",title_en:"Short column effect",ref_:"評估/設計要點",keywords:"短柱 窗台 short column",summary_zh:"窗台造成短柱剪力破壞，校舍常見缺失。",summary_en:"Window-sill short columns prone to shear failure in schools."},
+CodeEntry{id:"14",title_zh:"軟弱層",title_en:"Soft story",ref_:"表1-2",keywords:"軟弱層 牆體中斷 soft story",summary_zh:"牆體於下一樓層中斷比例判定軟弱層顯著性。",summary_en:"Soft story judged by wall discontinuity ratio."},
+CodeEntry{id:"15",title_zh:"反應譜形狀",title_en:"Design response spectrum shape",ref_:"表2-5",keywords:"反應譜 Sa T0 平台 spectrum shape",summary_zh:"四段譜型：上升、平台SDS、SD1/T、0.4SDS下限。",summary_en:"Four-segment spectrum: rise, plateau, SD1/T, 0.4SDS floor."},
+CodeEntry{id:"16",title_zh:"容量譜法",title_en:"Capacity spectrum method",ref_:"詳評方法",keywords:"容量譜 pushover 側推 capacity spectrum",summary_zh:"側推曲線轉容量譜與需求譜交點求性能點。",summary_en:"Pushover curve converted to capacity spectrum vs demand."},
+CodeEntry{id:"17",title_zh:"歷時分析",title_en:"Time history analysis",ref_:"動力分析",keywords:"歷時 Newmark 地震波 time history",summary_zh:"輸入地震波逐步積分求反應歷時。",summary_en:"Step-by-step integration under ground motion records."},
+CodeEntry{id:"18",title_zh:"P-Δ效應",title_en:"P-Delta effect",ref_:"分析要點",keywords:"P-Delta 二階 穩定 stability",summary_zh:"重力載重與側移二階效應檢核。",summary_en:"Second-order gravity-drift stability check."},
+CodeEntry{id:"19",title_zh:"傾覆力矩",title_en:"Overturning moment",ref_:"分析要點",keywords:"傾覆 overturning 基礎",summary_zh:"各層地震力對基面力矩與基礎抗傾倒。",summary_en:"Overturning moment at base and foundation stability."},
+CodeEntry{id:"20",title_zh:"設計地震與最大考量地震",title_en:"DBE and MCE",ref_:"2.2節",keywords:"475年 2500年 DBE MCE 回歸期",summary_zh:"設計地震475年、最大考量約2500年回歸期。",summary_en:"Design earthquake 475-yr, MCE about 2500-yr return period."},
+CodeEntry{id:"21",title_zh:"強柱弱梁",title_en:"Strong column weak beam",ref_:"韌性設計",keywords:"強柱弱梁 塑鉸機制 mechanism",summary_zh:"梁端先降伏形成韌性機制，避免柱鉸崩塌。",summary_en:"Beam hinging mechanism avoids column-hinge collapse."},
+CodeEntry{id:"22",title_zh:"剪力牆設計",title_en:"Shear wall design",ref_:"相關規範",keywords:"剪力牆 邊界構材 shear wall boundary",summary_zh:"牆剪力強度、邊界構材圍束與開口補強。",summary_en:"Wall shear strength, boundary confinement, openings."},
+CodeEntry{id:"23",title_zh:"斜撐與BRB",title_en:"Braces and BRB",ref_:"相關規範",keywords:"斜撐 BRB 挫屈束制 brace",summary_zh:"挫屈束制支撐R=4.8，接頭與核心設計。",summary_en:"Buckling-restrained braces R=4.8, connection design."},
+CodeEntry{id:"24",title_zh:"補強工法選擇",title_en:"Retrofit method selection",ref_:"補強要點",keywords:"補強 擴柱 翼牆 鋼斜撐 碳纖維 retrofit",summary_zh:"擴柱/翼牆/剪力牆/鋼斜撐/碳纖維依缺失與空間選擇。",summary_en:"Jacketing, wing walls, shear walls, braces, CFRP by deficiency."},
+CodeEntry{id:"25",title_zh:"耐震指標Is",title_en:"Seismic index Is",ref_:"校舍初評",keywords:"Is 初評 E Q 耐震指標 school preliminary",summary_zh:"Is=E×Q；<80確有疑慮、80–100有疑慮、≥100尚無疑慮。",summary_en:"Is=E×Q; <80 serious concern, 80–100 concern, ≥100 acceptable."},
+CodeEntry{id:"26",title_zh:"初評調整因子q1–q6",title_en:"Preliminary factors q1–q6",ref_:"國教署106年",keywords:"q1 q2 q3 q4 q5 q6 對稱 軟弱層 裂縫 短柱 factors",summary_zh:"對稱性/軟弱層/裂縫鏽蝕/變形/平面耐震性/短柱六因子乘積Q。",summary_en:"Six adjustment factors product Q for school screening."},
+CodeEntry{id:"27",title_zh:"詳評CDR",title_en:"Detailed evaluation CDR",ref_:"校舍詳評",keywords:"CDR 容量需求比 詳評 容量PGA capacity demand ratio",summary_zh:"CDR=容量PGA/(475年需求PGA×I)；≥1合格、<1補強、<0.5優先。",summary_en:"CDR=capacity PGA/(demand PGA×I); ≥1 pass, <1 retrofit."},
+CodeEntry{id:"28",title_zh:"材料試驗取樣",title_en:"Material testing sampling",ref_:"詳評契約範本",keywords:"鑽心 氯離子 中性化 保護層 鋼筋探測 cores chloride",summary_zh:"鑽心每層A≤600至少3、A>600加(A-600)/400進位；氯離子每層至少1。",summary_en:"Core sampling formula; at least one chloride test per floor."},
+CodeEntry{id:"29",title_zh:"補強經費概估",title_en:"Retrofit cost estimate",ref_:"108年原則",keywords:"經費 單價 4000 補強費用 cost",summary_zh:"補強單價原則≤4,000元/m²（108年），現行以核定單價為準。",summary_en:"Retrofit unit cost principle ≤NT$4,000/m² (2019), use current rates."},
+CodeEntry{id:"30",title_zh:"學校用途係數",title_en:"School importance factor",ref_:"2.8節",keywords:"學校 I=1.5 用途係數 school importance",summary_zh:"學校建築屬第二類，I=1.5。",summary_en:"School buildings category 2, I=1.5."},
+];
+#[derive(Deserialize)]
+struct CodeSearchQ { #[serde(default)] q: String }
+async fn api_code_search(axum::extract::Query(p): axum::extract::Query<CodeSearchQ>) -> impl IntoResponse {
+    let q = p.q.trim().to_lowercase();
+    let hits: Vec<_> = CODE_ENTRIES.iter().filter(|e| q.is_empty() ||
+        e.title_zh.contains(&p.q) || e.title_en.to_lowercase().contains(&q) ||
+        e.keywords.to_lowercase().contains(&q) || e.summary_zh.contains(&p.q) || e.id == p.q)
+        .map(|e| serde_json::json!({"id":e.id,"title_zh":e.title_zh,"title_en":e.title_en,"ref":e.ref_,
+            "summary_zh":e.summary_zh,"summary_en":e.summary_en})).collect();
+    Json(serde_json::json!({"query":p.q,"count":hits.len(),"total":CODE_ENTRIES.len(),"results":hits,
+        "note":"摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文"}))
+}
+
 #[tokio::main]
 async fn main() {
     let app = Router::new()
@@ -444,6 +588,9 @@ async fn main() {
         .route("/api/modal", post(api_modal))
         .route("/api/sdof", post(api_sdof))
         .route("/api/pushover", post(api_pushover))
+        .route("/api/school/prelim", post(api_school_prelim))
+        .route("/api/school/detail", post(api_school_detail))
+        .route("/api/code-search", get(api_code_search))
         .layer(middleware::from_fn(track));
     spawn_idle();
     let l = listener("127.0.0.1:8898").await.expect("bind 8898");
@@ -518,5 +665,18 @@ mod tests {
         let doc: serde_json::Value = serde_json::from_str(ZONES).unwrap();
         assert_eq!(doc["zones"].as_array().unwrap().len(), 327);
         assert_eq!(doc["near_fault"].as_array().unwrap().len(), 13);
+    }
+
+    #[test]
+    fn school_prelim_and_detail() {
+        let inp: SchoolPrelimInput = serde_json::from_value(serde_json::json!({"e":120.0,"q1":0.95,"q2":0.9,"q3":0.95,"q5":1.1})).unwrap();
+        let o = school_prelim(&inp).unwrap();
+        assert!((o["is"].as_f64().unwrap() - 120.0*0.95*0.9*0.95*1.1).abs() < 1e-9);
+        assert_eq!(o["level"], "尚無疑慮");
+        let d: SchoolDetailInput = serde_json::from_value(serde_json::json!({"capacity_pga_g":0.24,"demand_pga_g":0.32,"importance":1.5,"floor_areas_m2":[500,1000]})).unwrap();
+        let o = school_detail(&d).unwrap();
+        assert!((o["cdr"].as_f64().unwrap()-0.5).abs()<1e-9);
+        assert_eq!(o["tests_total"]["cores"], 7); // 3 + (3+1)
+        assert_eq!(CODE_ENTRIES.len(), 45);
     }
 }
