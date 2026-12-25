@@ -1,0 +1,59 @@
+# API 說明 / API Reference — taiwan-seismic-design
+
+台灣耐震設計與校舍評估平台 / Taiwan Seismic Design & School Building Evaluation Platform · Creator: HHHuang · MIT
+
+Base URL: `http://127.0.0.1:8898`（僅綁 127.0.0.1、無登入、無需 Authorization header；個別端點的金鑰需求見下表與限制）
+
+依內政部《建築物耐震設計規範及解說》（111年修正、113年部分修正）實作初步計算：327鄉鎮市區震區係數、工址放大、反應譜、VD/V*/VM、豎向分配、近斷層內插、多振態反應譜、SDOF歷時、簡化Pushover、校舍初評/詳評、97條規範摘要查詢。Preliminary seismic calculations and school evaluation; not a substitute for licensed-engineer design.
+
+## 啟動 / Run
+
+```bash
+cargo run --release   # http://127.0.0.1:8898
+curl http://127.0.0.1:8898/api/health
+```
+
+環境變數 / Environment: `IDLE_TIMEOUT_SECS`（預設600，0停用閒置退出；systemd socket activation範例在`systemd/`）。埠固定`127.0.0.1:8898`（程式未讀`PORT`）。
+
+## 端點 / Endpoints
+
+| 方法 Method | 路徑 Path | 說明 Description | 輸入 Input | 輸出 Output |
+|---|---|---|---|---|
+| GET | `/` | 網頁介面 Web UI | - | HTML |
+| GET | `/api/health` | 健康檢查 Health | - | `{"ok":true}` |
+| GET | `/api/zones` | 327鄉鎮市區震區係數+近斷層表 Zones & near-fault tables | - | JSON（zones/near_fault） |
+| POST | `/api/spectrum` | 設計/最大考量反應譜 Spectrum | 同base-shear輸入（ssd/s1d/ssm/s1m/site/damping_pct/basin） | JSON：譜係數與spectrum點列 |
+| POST | `/api/base-shear` | 靜力地震力 VD/V*/VM Base shear | 見下方範例；period或hn至少一，floors選填 | JSON：fa/fv、sds/sd1、sa、vd/v_star/v_m/v_design、governing、ft、distribution、steps/warnings（中英） |
+| POST | `/api/near-fault` | 近斷層係數內插 Near-fault interpolation | `fault`（名稱子字串）、`r_km`、`group`:`main`\|`alt` | JSON：ssd/s1d/ssm/s1m內插值+note |
+| POST | `/api/modal` | 多振態反應譜 Modal RSA（CQC/SRSS） | 譜參數攤平+`stories[]`{name,weight,height,stiffness,yield_shear?,alpha=0.05}+`combination`:`cqc`\|`srss` | JSON：各振態週期/有效質量、組合位移/層間位移角/層剪力/傾覆力矩、base_shear |
+| POST | `/api/sdof` | SDOF歷時分析（Newmark） | `period`必填；`damping_pct`=5、`dt`=0.01、`accel_g[]`或`builtin`:`pulse`\|其他值=衰減正弦、`duration`=10、`amplitude_g`=0.4 | JSON：peak_disp_m等峰值與歷時序列；accel_g上限200000點 |
+| POST | `/api/pushover` | 簡化Pushover（雙線性層彈簧） | 譜參數攤平+`stories[]`（含yield_shear） | JSON：降伏順序、容量譜Sa-Sd、等位移需求/延性估計 |
+| POST | `/api/school/prelim` | 校舍初評 Is=E×Q | `e`或a_c/a_rcw/a_bw4/a_bw3/floor_area_cm2/z_code；q1..q6預設1 | JSON：Is與判定（<80優先詳評、80-100有疑慮、>=100尚無疑慮） |
+| POST | `/api/school/detail` | 校舍詳評 CDR | `capacity_pga_g`、`demand_pga_g`必填；importance、floor_areas_m2、total_area_m2、unit_cost_ntd_m2、stories選填 | JSON：CDR判定、材料試驗數量、補強工法比較、經費概估 |
+| GET | `/api/code-search?q=` | 耐震規範關鍵字查詢（97條/17類摘要） | `q`中英關鍵字 | JSON：條目摘要（非全文） |
+
+## curl 範例 / Examples
+
+```bash
+curl http://127.0.0.1:8898/api/health
+curl 'http://127.0.0.1:8898/api/code-search?q=近斷層'
+curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/json' -d '{"ssd":0.5,"s1d":0.3,"ssm":0.8,"s1m":0.4,"site":2,"hn":21,"material":"rc","r":4.8,"importance":1.0,"alpha_y":1.5,"weight":6000,"floors":[{"name":"1F","weight":1000,"height":3.5},{"name":"RF","weight":1000,"height":21}]}'
+curl -X POST http://127.0.0.1:8898/api/sdof -H 'content-type: application/json' -d '{"period":1.0,"builtin":"pulse","duration":10}'
+```
+
+## 輸入輸出 / Input & output
+
+輸入皆JSON；`site`地盤1/2/3（預設2）、`material`:`steel`|`rc`|其他、`basin`:`臺北一區`|`臺北二區`|`臺北三區`（給basin時免ssd等）、weight單位自洽（tf或kN）。stories 1..60層、weight/stiffness>0。錯誤回JSON error訊息（中英）。
+
+## 錯誤處理 / Errors
+
+參數不合法時回 4xx 與 JSON 錯誤訊息（部分端點為中英雙語）；上游資料抓取失敗時，具快取的端點回舊快取並標示 `stale`，無快取時回 502 類錯誤。Agent 應把錯誤原文與狀態碼回報使用者，不要以猜測值替代。On error, report the status code and message verbatim; do not substitute guessed values.
+
+## 限制與安全 / Limitations & safety
+
+- 初步設計/教學參考；結果須經執業技師依最新規範、工址地質與結構分析簽證，不得作行政處分或施工唯一依據。
+- 未含臺北盆地里別微分區判定、動力分析基底剪力縮放/意外扭矩、隔震/消能/既有建築/非結構/液化基礎；Pushover非ATC-40/FEMA440性能點程序。
+- 規範摘要非全文，著作權屬主管機關；設計依最新公告原文。
+
+- 僅綁127.0.0.1、無登入、免金鑰、無外部請求；勿直接暴露公網。Agent呈現結果時須附初步參考與技師簽證提醒，不得宣稱符合規範之最終判定。
+- 金鑰/token 不得寫入 repo 或文件；範例一律佔位符。Never write keys/tokens into the repo or docs.
