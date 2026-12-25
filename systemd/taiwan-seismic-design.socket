@@ -1,5 +1,5 @@
 [Unit]
-Description=Taiwan Seismic Design socket
+Description=Taiwan Seismic Design & School Building Evaluation Platform socket
 
 [Socket]
 ListenStream=127.0.0.1:8898

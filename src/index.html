@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>台灣耐震設計地震力計算</title>
+<title>台灣耐震設計與校舍評估平台</title>
 <style>body{font-family:system-ui,"Noto Sans TC",sans-serif;margin:0;background:#f4f6f8;color:#1c2733}header{background:#14532d;color:#fff;padding:14px 20px}header h1{font-size:20px;margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.9}
 main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}@media(max-width:860px){main{grid-template-columns:1fr}}
 .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px #0002}label{display:block;font-size:13px;margin:10px 0 3px;color:#445}select,input,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
@@ -18,7 +18,7 @@ section.wide{max-width:1300px;margin:auto;padding:16px}
 .result{font-size:15px;line-height:1.8}.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#dcfce7;color:#14532d;font-weight:700}
 .codeitem{border-bottom:1px solid #e2e8f0;padding:10px 0}.codeitem b{color:#14532d}
 </style></head><body>
-<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計地震力與反應譜計算</h1><p>依《建築物耐震設計規範及解說》（111年修正、113年部分修正）靜力分析方法 · 創作者 HHHuang · 初步設計參考，須經技師簽證</p></header>
+<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p>耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p></header>
 <nav class="tabs">
 <button data-tab="basic" class="on" onclick="showTab('basic')" data-i18n="tab_basic">基本設計</button>
 <button data-tab="advanced" onclick="showTab('advanced')" data-i18n="tab_adv">進階分析</button>
@@ -100,7 +100,7 @@ RF,1000,21,200000,500</textarea>
 </div></section></div>
 
 <div id="panel-code" class="panel"><section class="wide"><div class="card">
-<h3 data-i18n="code_title">台灣耐震設計分析規範關鍵字查詢</h3>
+<h3 data-i18n="code_title">台灣耐震相關規範關鍵字查詢（17類）</h3>
 <div class="row"><input id="code_q" placeholder="關鍵字，如：反應譜 / base shear / CDR / 短柱">
 <button style="margin:0" onclick="codeSearch()" data-i18n="btn_search">查詢</button></div>
 <div id="code_out"></div>
@@ -184,7 +184,7 @@ async function sdof(){const t=parseFloat($('period').value)||0.6;
 // ---- tabs / i18n / school / code search ----
 let LANG=localStorage.getItem('tsd_lang')||'zh';
 const I18N={
- title:{zh:'台灣耐震設計地震力與反應譜計算',en:'Taiwan Seismic Design: Base Shear & Response Spectrum'},
+ title:{zh:'台灣耐震設計與校舍評估平台',en:'Taiwan Seismic Design & School Building Evaluation Platform'},
  tab_basic:{zh:'基本設計',en:'Basic Design'},tab_adv:{zh:'進階分析',en:'Advanced Analysis'},
  tab_school:{zh:'學校評估',en:'School Evaluation'},tab_code:{zh:'規範查詢',en:'Code Search'},
  example:{zh:'範例一鍵載入',en:'Load Example'},
@@ -206,7 +206,7 @@ const I18N={
  unit:{zh:'補強單價 元/m²（現行值輸入；108年原則≤4,000）',en:'Retrofit unit cost NT$/m² (enter current; ≤4,000 in 2019)'},
  btn_detail:{zh:'計算 CDR / 試驗數量 / 經費概估',en:'Compute CDR / Tests / Cost'},
  detail_note:{zh:'CDR≥1合格、<1補強或拆建、<0.5高震損風險優先；補強目標CDR≥1。詳評與補強設計須經技師簽證。',en:'CDR≥1 pass, <1 retrofit/rebuild, <0.5 high risk priority; target CDR≥1. Engineer certification required.'},
- code_title:{zh:'台灣耐震設計分析規範關鍵字查詢',en:'Taiwan Seismic Code Keyword Search'},
+ code_title:{zh:'台灣耐震相關規範關鍵字查詢（17類）',en:'Taiwan Seismic Codes Keyword Search (17 categories)'},
  btn_search:{zh:'查詢',en:'Search'},
  code_note:{zh:'摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文。',en:'Summaries only, not full code text; follow the latest official code.'},
 };
