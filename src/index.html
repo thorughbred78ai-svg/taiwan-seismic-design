@@ -11,7 +11,10 @@ ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size
 <header><h1>台灣耐震設計地震力與反應譜計算</h1><p>依《建築物耐震設計規範及解說》（111年修正、113年部分修正）靜力分析方法 · 創作者 HHHuang · 初步設計參考，須經技師簽證</p></header>
 <main>
 <form class="card" id="f">
-<label>工址（表2-1 已查證收錄；未收錄請選自訂）</label><select id="zone"></select>
+<label>工址搜尋（全台327鄉鎮市區，表2-1）</label><input id="zsearch" placeholder="輸入縣市或區名，如：花蓮、龍潭">
+<div class="row"><div><label>縣市</label><select id="city"></select></div>
+<div><label>鄉鎮市區</label><select id="zone"></select></div></div>
+<div id="faultnote" class="note"></div>
 <div class="row"><div><label>SSD</label><input id="ssd" type="number" step="0.01"></div><div><label>S1D</label><input id="s1d" type="number" step="0.01"></div>
 <div><label>SSM</label><input id="ssm" type="number" step="0.01"></div><div><label>S1M</label><input id="s1m" type="number" step="0.01"></div></div>
 <label>地盤分類（2.5節，VS30）</label><select id="site"><option value="1">第一類 堅實（≥270 m/s）</option><option value="2" selected>第二類 普通（180–270 m/s）</option><option value="3">第三類 軟弱（&lt;180 m/s）</option></select>
@@ -28,14 +31,17 @@ ol{font-size:13px;line-height:1.7}canvas{width:100%;height:320px}.note{font-size
 <div><label>αy（2.9節）</label><select id="ay"><option value="1.5" selected>RC極限強度 1.5</option><option value="1.2">鋼容許應力 1.2</option><option value="1">鋼/SRC極限設計 1.0</option></select></div>
 <div><label>阻尼比 ξ %（表3-1）</label><input id="xi" type="number" step="0.5" value="5"></div></div>
 <label>建築物全部靜載重 W（tf 或 kN）</label><input id="w" type="number" step="1" value="6000">
-<label>樓層（每行：名稱,重量,距基面高度m；由下而上）</label>
-<textarea id="floors" rows="7">1F,1000,3.5
-2F,1000,7
-3F,1000,10.5
-4F,1000,14
-5F,1000,17.5
-RF,1000,21</textarea>
+<label>樓層（每行：名稱,重量,高度m,層勁度,降伏層剪力；勁度/降伏供進階分析）</label>
+<textarea id="floors" rows="7">1F,1000,3.5,250000,900
+2F,1000,7,240000,850
+3F,1000,10.5,230000,800
+4F,1000,14,220000,700
+5F,1000,17.5,210000,600
+RF,1000,21,200000,500</textarea>
 <button type="submit">計算</button>
+<button type="button" class="alt noprint" onclick="modal()">多振態反應譜分析（CQC）</button>
+<button type="button" class="alt noprint" onclick="pushover()">Pushover 容量曲線（簡化）</button>
+<button type="button" class="alt noprint" onclick="sdof()">SDOF 歷時分析（Newmark）</button>
 <button type="button" class="alt noprint" onclick="window.print()">列印 / 匯出 PDF 計算書</button>
 <p class="note">鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。</p>
 </form>
@@ -43,17 +49,32 @@ RF,1000,21</textarea>
 <div class="card"><div>設計水平總橫力 V<sub>design</sub></div><div class="big" id="v">—</div><div id="gov" class="note"></div><div id="warn"></div>
 <canvas id="chart" width="900" height="340"></canvas><p class="note">藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T</p></div>
 <div class="card" style="margin-top:16px"><h3>計算過程（條號標註）</h3><ol id="steps"></ol></div>
+<div class="card" style="margin-top:16px"><h3>進階分析結果</h3><div id="adv" class="note">多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）</div><canvas id="advchart" width="900" height="300"></canvas></div>
 <div class="card" style="margin-top:16px"><h3>地震力豎向分配（2.11節）</h3><table id="dist"><thead><tr><th>樓層</th><th>重量</th><th>高度(m)</th><th>Fx</th><th>層剪力</th></tr></thead><tbody></tbody></table></div>
 </section></main>
 <script>
-let zones=[];
-async function init(){const d=await(await fetch('/api/zones')).json();zones=d.zones;const sel=document.getElementById('zone');
- d.taipei_basin.forEach(b=>{let o=document.createElement('option');o.value='basin:'+b.zone;o.textContent='臺北盆地 '+b.zone+'（表2-6c）';sel.append(o)});
- zones.forEach((z,i)=>{let o=document.createElement('option');o.value=i;o.textContent=z.city+' '+z.district+(z.fault?'（鄰近'+z.fault+'）':'');sel.append(o)});
- let o=document.createElement('option');o.value='custom';o.textContent='自訂係數（依表2-1查值輸入）';sel.append(o);
- sel.value='0';applyZone();calc();}
-function applyZone(){const v=document.getElementById('zone').value;if(v==='custom'||v.startsWith('basin'))return;const z=zones[+v];
- ssd.value=z.ssd;s1d.value=z.s1d;ssm.value=z.ssm;s1m.value=z.s1m;}
+let zones=[],basin=[];
+async function init(){const d=await(await fetch('/api/zones')).json();zones=d.zones;basin=d.taipei_basin;
+ const cities=[...new Set(zones.map(z=>z.city))];
+ const cs=document.getElementById('city');
+ cities.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cs.append(o)});
+ let o=document.createElement('option');o.value='臺北盆地';o.textContent='臺北市/新北市（臺北盆地）';cs.append(o);
+ o=document.createElement('option');o.value='自訂';o.textContent='自訂係數';cs.append(o);
+ cs.value='桃園市';fillDistricts();calc();}
+function fillDistricts(){const c=document.getElementById('city').value,sel=document.getElementById('zone');sel.innerHTML='';
+ if(c==='臺北盆地'){basin.forEach(b=>{let o=document.createElement('option');o.value='basin:'+b.zone;o.textContent=b.zone+'（表2-6c）';sel.append(o)});}
+ else if(c==='自訂'){let o=document.createElement('option');o.value='custom';o.textContent='自訂係數（依表2-1查值）';sel.append(o);}
+ else zones.forEach((z,i)=>{if(z.city!==c)return;let o=document.createElement('option');o.value=i;o.textContent=z.district+(z.fault?'（鄰近斷層）':'');sel.append(o)});
+ applyZone();}
+document.getElementById('city').onchange=()=>{fillDistricts();calc()};
+document.getElementById('zsearch').oninput=e=>{const q=e.target.value.trim();if(!q)return;
+ const z=zones.find(z=>(z.city+z.district).includes(q));if(!z)return;
+ document.getElementById('city').value=z.city;fillDistricts();
+ document.getElementById('zone').value=zones.indexOf(z);applyZone();calc();};
+function applyZone(){const v=document.getElementById('zone').value;const fn=document.getElementById('faultnote');
+ if(v==='custom'||v.startsWith('basin')){fn.textContent='';return}const z=zones[+v];
+ ssd.value=z.ssd;s1d.value=z.s1d;ssm.value=z.ssm;s1m.value=z.s1m;
+ fn.textContent=z.fault?('鄰近斷層：'+z.fault+'；近斷層工址請依表2-3以距離內插（API /api/near-fault）後以自訂值覆寫'):'';}
 zone.onchange=()=>{applyZone();calc()};
 system.onchange=()=>{if(system.value!=='custom')r.value=system.value};
 const $=id=>document.getElementById(id);
@@ -80,5 +101,31 @@ function draw(o){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width
   o.spectrum.forEach((p,j)=>{const px=L+W*p[0]/maxT,py=10+H-H*p[i]/maxS;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
  x.strokeStyle='#16a34a';x.beginPath();const px=L+W*Math.min(o.period,maxT)/maxT;x.moveTo(px,10);x.lineTo(px,10+H);x.stroke();}
 $('f').onsubmit=e=>{e.preventDefault();calc()};
+function stories(){return $('floors').value.trim().split('\n').filter(Boolean).map(l=>{const[a,b,c,d,e]=l.split(',');return{name:a.trim(),weight:+b,height:+c,stiffness:+d||200000,yield_shear:+e||null}})}
+function specBody(){const v=$('zone').value;return{basin:v.startsWith('basin')?v.slice(6):null,ssd:+$('ssd').value,s1d:+$('s1d').value,ssm:+$('ssm').value,s1m:+$('s1m').value,site:+$('site').value,damping_pct:+$('xi').value}}
+async function postAdv(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()}
+function drawXY(pts,xlab,ylab){const c=$('advchart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const L=60,B=35,W=c.width-L-20,H=c.height-B-15,mx=Math.max(...pts.map(p=>p[0]))*1.05,my=Math.max(...pts.map(p=>p[1]))*1.1;
+ x.strokeStyle='#94a3b8';x.strokeRect(L,10,W,H);x.fillStyle='#334155';x.font='13px sans-serif';
+ x.fillText(xlab,c.width-120,c.height-8);x.fillText(ylab,5,20);
+ x.strokeStyle='#2563eb';x.lineWidth=2;x.beginPath();
+ pts.forEach((p,j)=>{const px=L+W*p[0]/mx,py=10+H-H*p[1]/my;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();}
+async function modal(){const o=await postAdv('/api/modal',{...specBody(),stories:stories(),combination:'cqc'});
+ if(o.error){$('adv').textContent=o.error;return}
+ $('adv').innerHTML='<b>多振態反應譜（CQC）基底剪力='+o.base_shear.toFixed(1)+'</b><br>'+
+  o.modes.map(m=>'振態'+m.mode+' T='+m.period.toFixed(3)+'s Sa='+m.sa.toFixed(3)+' 有效質量比='+(m.eff_mass_ratio*100).toFixed(1)+'%').join('<br>')+'<br>'+
+  o.floors.slice().reverse().map(f=>f.name+' 位移='+(f.disp_m*100).toFixed(2)+'cm 層間位移角='+(f.drift_ratio*100).toFixed(3)+'% 層剪力='+f.shear.toFixed(1)+' 傾覆力矩='+f.overturning.toFixed(1)).join('<br>')+'<br>'+o.note;
+ drawXY(o.floors.map(f=>[f.shear,f.height]),'層剪力','高度(m)');}
+async function pushover(){const o=await postAdv('/api/pushover',{...specBody(),stories:stories()});
+ if(o.error){$('adv').textContent=o.error;return}
+ $('adv').innerHTML='<b>Pushover（簡化）T1='+o.period1.toFixed(3)+'s 需求屋頂位移='+(o.demand.roof_disp_m*100).toFixed(1)+'cm 延性需求≈'+o.ductility_approx.toFixed(2)+'</b><br>降伏順序：'+
+  o.yield_order.map(y=>y.name+'(Vb='+y.base_shear_at_yield.toFixed(0)+')').join(' → ')+'<br>'+o.note;
+ drawXY(o.curve.map(p=>[p.roof_disp_m,p.base_shear]),'屋頂位移(m)','基底剪力');}
+async function sdof(){const t=parseFloat($('period').value)||0.6;
+ const o=await postAdv('/api/sdof',{period:t,damping_pct:+$('xi').value,dt:0.01,builtin:'sine',duration:10,amplitude_g:0.4});
+ if(o.error){$('adv').textContent=o.error;return}
+ $('adv').innerHTML='<b>SDOF Newmark（T='+t+'s，內建衰減正弦波0.4g）</b> 峰值位移='+(o.peak_disp_m*100).toFixed(2)+'cm 峰值速度='+o.peak_vel_m_s.toFixed(3)+'m/s 峰值絕對加速度='+o.peak_abs_accel_g.toFixed(3)+'g<br>'+o.note;
+ drawXY(o.series.map(p=>[p[0],p[1]]),'t(s)','u(m)');}
+
 init();
 </script></body></html>
