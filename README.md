@@ -85,6 +85,10 @@ curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/
 - **國際化**：繁體中文/English 即時切換（全介面：表單/下拉選項/tooltip/結果步驟/進階與學校結果/規範查詢來源欄位/API 錯誤訊息均雙語；鄉鎮市區與斷層官方中文名稱保留），偏好存 localStorage。切換時自動重算並重繪已顯示結果。
 - 學校評估結論與補強設計須經專業技師簽證；本工具為初步參考。
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/zone`、`/code`、`/example` 指令查詢、`/status` 狀態查詢與訂閱變更推播（snapshot 去重）。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ---
 
 ## English
@@ -167,6 +171,10 @@ curl -X POST http://127.0.0.1:8898/api/base-shear -H 'content-type: application/
 - **UI/UX**: tabs (basic design / advanced analysis / school evaluation / code search), one-click example loading, field tooltips, result cards, responsive layout.
 - **Internationalization**: instant Traditional Chinese / English switching (full interface: forms / dropdown options / tooltips / result steps / advanced and school results / code-search source fields / API error messages are all bilingual; official Chinese names of townships/districts and faults are retained), with the preference stored in localStorage. Switching automatically recalculates and redraws displayed results.
 - School evaluation conclusions and retrofit design must be certified by a professional engineer; this tool is a preliminary reference.
+
+## Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/zone`, `/code`, `/example` queries, `/status`, plus subscription change pushes (snapshot de-duplication). Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 <!-- related-projects -->
 ## 相關專案 / Related projects
