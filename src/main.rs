@@ -76,13 +76,13 @@ struct Out {
     bs: f64, b1: f64, t0d: f64, t0m: f64, period: f64, period_empirical: Option<f64>,
     sa_d: f64, sa_m: f64, ra: f64, fu: f64, fu_m: f64,
     vd: f64, v_star: f64, v_m: f64, v_design: f64, governing: String, ft: f64,
-    distribution: Vec<Dist>, spectrum: Vec<[f64; 3]>, warnings: Vec<String>, steps: Vec<String>,
+    distribution: Vec<Dist>, spectrum: Vec<[f64; 3]>, warnings: Vec<String>, warnings_en: Vec<String>, steps: Vec<String>, steps_en: Vec<String>, governing_en: String,
 }
 #[derive(Serialize)]
 struct Dist { name: String, weight: f64, height: f64, fx: f64, shear: f64 }
 
 fn compute(inp: &Input) -> Result<Out, String> {
-    let mut warnings = vec![];
+    let mut warnings = vec![]; let mut warnings_en = vec![];
     let (sds0, sd10, sms0, sm10, basin_t0) = if let Some(b) = &inp.basin {
         let (sds, sms, t0) = match b.as_str() { "臺北一區" => (0.6, 0.8, 1.60), "臺北二區" => (0.6, 0.8, 1.30), "臺北三區" => (0.6, 0.8, 1.05), _ => return Err("未知臺北盆地微分區".into()) };
         (sds, sds * t0, sms, sms * t0, Some(t0))
@@ -101,7 +101,7 @@ fn compute(inp: &Input) -> Result<Out, String> {
     let coeff = match inp.material.as_str() { "steel" => 0.085, "rc" => 0.070, _ => 0.050 };
     let t_emp = inp.hn.map(|h| coeff * h.powf(0.75));
     let period = inp.period.or(t_emp).ok_or("請提供基本振動週期 T 或建築物高度 hn")?;
-    if let (Some(te), Some(_)) = (t_emp, inp.period) { if period > 1.4 * te { warnings.push(format!("T={period:.3}s 超過經驗公式 1.4 倍上限 {te:.3}s（2.6節），設計應取上限值")); } }
+    if let (Some(te), Some(_)) = (t_emp, inp.period) { if period > 1.4 * te { warnings.push(format!("T={period:.3}s 超過經驗公式 1.4 倍上限 {te:.3}s（2.6節），設計應取上限值")); warnings_en.push(format!("T={period:.3}s exceeds 1.4x the empirical period {te:.3}s (Sec. 2.6); use the capped value for design")); } }
     let sa_d = sa(period, sds, sd1, t0d);
     let sa_m = sa(period, sms, sm1, t0m);
     let ra = if basin_t0.is_some() { 1.0 + (inp.r - 1.0) / 2.0 } else { 1.0 + (inp.r - 1.0) / 1.5 };
@@ -112,8 +112,8 @@ fn compute(inp: &Input) -> Result<Out, String> {
     let vd = inp.importance / (1.4 * inp.alpha_y) * md * inp.weight;
     let v_star = inp.importance * fu_v / (4.2 * inp.alpha_y) * md * inp.weight;
     let v_m = inp.importance / (1.4 * inp.alpha_y) * mm * inp.weight;
-    let (v_design, governing) = [(vd, "VD 設計地震（475年，式2-3）"), (v_star, "V* 中小度地震避免降伏（2.10.1節）"), (v_m, "VM 最大考量地震避免崩塌（2.10.2節）")]
-        .into_iter().max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).map(|(v, g)| (v, g.to_string())).unwrap();
+    let (v_design, governing, governing_en) = [(vd, "VD 設計地震（475年，式2-3）", "VD design earthquake (475-yr, Eq. 2-3)"), (v_star, "V* 中小度地震避免降伏（2.10.1節）", "V* moderate earthquake, no yielding (Sec. 2.10.1)"), (v_m, "VM 最大考量地震避免崩塌（2.10.2節）", "VM maximum considered earthquake, no collapse (Sec. 2.10.2)")]
+        .into_iter().max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).map(|(v, g, ge)| (v, g.to_string(), ge.to_string())).unwrap();
     let ft = if period <= 0.7 { 0.0 } else { (0.07 * period * v_design).min(0.25 * v_design) };
     let mut distribution = vec![];
     if !inp.floors.is_empty() {
@@ -139,17 +139,57 @@ fn compute(inp: &Input) -> Result<Out, String> {
         format!("V*={v_star:.2}（2.10.1節）；VM={v_m:.2}（2.10.2節）；Vdesign=max={v_design:.2}，由{governing}控制"),
         format!("屋頂集中橫力（式2-14）：Ft={ft:.2}；豎向分配依式2-15"),
     ];
+    let steps_en = vec![
+        format!("Seismic coefficients (Table 2-1): SSD={:.2} S1D={:.2} SSM={:.2} S1M={:.2}", inp.ssd, inp.s1d, inp.ssm, inp.s1m),
+        format!("Site amplification (Table 2-4): FaD={fa_d:.3} FvD={fv_d:.3} FaM={fa_m:.3} FvM={fv_m:.3} (site class {})", inp.site),
+        format!("Site spectral coefficients (Sec. 2.5): SDS={sds0:.3} SD1={sd10:.3} SMS={sms0:.3} SM1={sm10:.3}"),
+        format!("Damping modification (Table 3-1, xi={:.1}%): BS={bs:.3} B1={b1:.3} -> SDS={sds:.3} SD1={sd1:.3}", inp.damping_pct),
+        format!("Corner period (Eq. 2-6): T0D={t0d:.3}s T0M={t0m:.3}s; T={period:.3}s"),
+        format!("Response spectrum (Table 2-5): SaD={sa_d:.4} SaM={sa_m:.4}"),
+        format!("Allowable ductility (Eq. 2-10/2-11): R={:.2} Ra={ra:.3}; reduction factor (Eq. 2-12): Fu={fu_v:.3} FuM={fu_m:.3}", inp.r),
+        format!("(SaD/Fu)m={md:.4} (Eq. 2-2); VD=I/(1.4 alpha_y)*(SaD/Fu)m*W={vd:.2} (Eq. 2-3, I={:.2} alpha_y={:.2} W={:.1})", inp.importance, inp.alpha_y, inp.weight),
+        format!("V*={v_star:.2} (Sec. 2.10.1); VM={v_m:.2} (Sec. 2.10.2); Vdesign=max={v_design:.2}, governed by {governing_en}"),
+        format!("Roof concentrated force (Eq. 2-14): Ft={ft:.2}; vertical distribution per Eq. 2-15"),
+    ];
     Ok(Out { fa_d, fv_d, fa_m, fv_m, sds, sd1, sms, sm1, bs, b1, t0d, t0m, period, period_empirical: t_emp,
-        sa_d, sa_m, ra, fu: fu_v, fu_m, vd, v_star, v_m, v_design, governing, ft, distribution, spectrum, warnings, steps })
+        sa_d, sa_m, ra, fu: fu_v, fu_m, vd, v_star, v_m, v_design, governing, governing_en, ft, distribution, spectrum, warnings, warnings_en, steps, steps_en })
 }
 
+fn err_en(e: &str) -> String {
+    let pairs: &[(&str,&str)] = &[
+        ("未知臺北盆地微分區","Unknown Taipei Basin micro-zone"),
+        ("請提供 SSD/S1D（表2-1）或選臺北盆地微分區","Provide SSD/S1D (Table 2-1) or select a Taipei Basin micro-zone"),
+        ("請提供 SSD/S1D 或選臺北盆地微分區","Provide SSD/S1D or select a Taipei Basin micro-zone"),
+        ("請提供基本振動週期 T 或建築物高度 hn","Provide fundamental period T or building height hn"),
+        ("樓層重量×高度總和須大於 0","Sum of floor weight x height must be > 0"),
+        ("未知斷層，請查 /api/zones near_fault 清單","Unknown fault; see near_fault list in /api/zones"),
+        ("樓層數須為 1..60","Number of stories must be 1..60"),
+        ("每層重量與勁度須大於 0","Each story weight and stiffness must be > 0"),
+        ("勁度矩陣非正定","Stiffness matrix is not positive definite"),
+        ("樓層高度須由下而上遞增","Story heights must increase from bottom to top"),
+        ("period/dt 須大於 0","period/dt must be > 0"),
+        ("步數過多","Too many time steps"),
+        ("地震波點數過多（上限200000）","Too many ground-motion points (max 200000)"),
+        ("每層須提供 yield_shear（降伏層剪力）","Each story must provide yield_shear"),
+        ("alpha（降伏後勁度比）須 ≥ 0（軟化模型未支援）","alpha (post-yield stiffness ratio) must be >= 0 (softening not supported)"),
+        ("請輸入 E，或柱/牆斷面積+樓地板面積+震區係數","Enter E, or column/wall areas + floor area + zone coefficient"),
+        ("q1–q6 調整因子須為正值（依初評表查值）","q1-q6 factors must be positive (per preliminary evaluation table)"),
+        ("容量/需求PGA與用途係數須大於0","Capacity/demand PGA and importance factor must be > 0"),
+        ("各層面積須大於0","Each floor area must be > 0"),
+    ];
+    for (zh,en) in pairs { if e == *zh { return en.to_string(); } }
+    e.to_string()
+}
+fn err_resp(e: String) -> axum::response::Response {
+    (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": e, "error_en": err_en(&e)}))).into_response()
+}
 async fn api_calc(Json(inp): Json<Input>) -> impl IntoResponse {
     match compute(&inp) { Ok(o) => Json(serde_json::to_value(o).unwrap()).into_response(),
-        Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": e}))).into_response() }
+        Err(e) => err_resp(e) }
 }
 async fn api_spectrum(Json(inp): Json<Input>) -> impl IntoResponse {
     match compute(&inp) { Ok(o) => Json(serde_json::json!({"sds":o.sds,"sd1":o.sd1,"sms":o.sms,"sm1":o.sm1,"t0d":o.t0d,"t0m":o.t0m,"period":o.period,"sa_d":o.sa_d,"sa_m":o.sa_m,"spectrum":o.spectrum})).into_response(),
-        Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": e}))).into_response() }
+        Err(e) => err_resp(e) }
 }
 
 
@@ -184,11 +224,11 @@ async fn api_near_fault(Json(inp): Json<NearFaultInput>) -> impl IntoResponse {
     let arr = doc["near_fault"].as_array().cloned().unwrap_or_default();
     let found = arr.iter().find(|e| e["fault"].as_str().map(|f| f.contains(&inp.fault) || inp.fault.contains(f)).unwrap_or(false));
     match found {
-        None => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error":"未知斷層，請查 /api/zones near_fault 清單"}))).into_response(),
+        None => err_resp("未知斷層，請查 /api/zones near_fault 清單".to_string()),
         Some(e) => {
             let rs: Vec<f64> = e["r_km"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
             let mut out = serde_json::json!({"fault": e["fault"], "r_km": inp.r_km, "group": if inp.group=="alt" {"alt"} else {"main"},
-                "note":"表2-3-1~2-3-4 線性內插；alt 為尾段分組（對應鄉鎮市區下列）值，請依規範表確認所屬列別"});
+                "note":"表2-3-1~2-3-4 線性內插；alt 為尾段分組（對應鄉鎮市區下列）值，請依規範表確認所屬列別","note_en":"Linear interpolation of Tables 2-3-1 to 2-3-4; alt is the tail-group value (lower rows of listed districts); confirm your row in the code table"});
             for key in ["ssd","s1d","ssm","s1m"] {
                 let mut vals: Vec<f64> = e[key]["values"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
                 if inp.group == "alt" {
@@ -328,11 +368,11 @@ fn modal_compute(inp: &ModalInput) -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({"combination": inp.combination, "sds": sds, "sd1": sd1, "t0d": t0d,
         "modes": modes_json, "floors": floors,
         "base_shear": combine(&base_shears, &md.omega, zeta, &inp.combination),
-        "note":"剪力建築模型多振態反應譜（設計譜 SaD）；各量為峰值包絡、不同時滿足平衡；層間位移角先算振態層間位移再疊加。未含規範動力分析基底剪力縮放/扭矩等規定，須依規範第三章檢核。"}))
+        "note":"剪力建築模型多振態反應譜（設計譜 SaD）；各量為峰值包絡、不同時滿足平衡；層間位移角先算振態層間位移再疊加。未含規範動力分析基底剪力縮放/扭矩等規定，須依規範第三章檢核。","note_en":"Shear-building modal response spectrum (design spectrum SaD); values are peak envelopes, not simultaneous equilibrium; drift combined from modal drifts. Code base-shear scaling/torsion checks (Chapter 3) not included."}))
 }
 async fn api_modal(Json(inp): Json<ModalInput>) -> impl IntoResponse {
     match modal_compute(&inp) { Ok(o) => Json(o).into_response(),
-        Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error":e}))).into_response() }
+        Err(e) => err_resp(e) }
 }
 
 #[derive(Deserialize)]
@@ -380,11 +420,11 @@ fn sdof_compute(inp: &SdofInput) -> Result<serde_json::Value, String> {
     }
     Ok(serde_json::json!({"period":inp.period,"dt":dt,"points":ag.len(),
         "peak_disp_m":peak_u,"peak_vel_m_s":peak_v,"peak_abs_accel_g":peak_a,
-        "series":series,"note":"Newmark 平均加速度法（β=1/4,γ=1/2）；series=[t,u(m),v(m/s),絕對加速度(g)]；dt 建議 ≤ T/20"}))
+        "series":series,"note":"Newmark 平均加速度法（β=1/4,γ=1/2）；series=[t,u(m),v(m/s),絕對加速度(g)]；dt 建議 ≤ T/20","note_en":"Newmark average-acceleration method (beta=1/4, gamma=1/2); series=[t, u(m), v(m/s), absolute acceleration(g)]; dt <= T/20 recommended"}))
 }
 async fn api_sdof(Json(inp): Json<SdofInput>) -> impl IntoResponse {
     match sdof_compute(&inp) { Ok(o) => Json(o).into_response(),
-        Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error":e}))).into_response() }
+        Err(e) => err_resp(e) }
 }
 
 #[derive(Deserialize)]
@@ -425,11 +465,11 @@ fn pushover_compute(inp: &PushoverInput) -> Result<serde_json::Value, String> {
         "yield_order": order.iter().map(|&i| serde_json::json!({"name":inp.stories[i].name,"base_shear_at_yield":yield_lambda[i]})).collect::<Vec<_>>(),
         "curve":curve,"demand":{"sa_g":sa_d,"sd_m":sd_demand,"roof_disp_m":roof_demand},
         "ductility_approx": roof_demand/roof_yield,
-        "note":"簡化 pushover：雙線性層彈簧、一階振態載重型式、等位移需求估計；非 ATC-40/FEMA440 性能點程序，僅供初步評估"}))
+        "note":"簡化 pushover：雙線性層彈簧、一階振態載重型式、等位移需求估計；非 ATC-40/FEMA440 性能點程序，僅供初步評估","note_en":"Simplified pushover: bilinear story springs, first-mode load pattern, equal-displacement demand estimate; not an ATC-40/FEMA 440 performance-point procedure; preliminary use only"}))
 }
 async fn api_pushover(Json(inp): Json<PushoverInput>) -> impl IntoResponse {
     match pushover_compute(&inp) { Ok(o) => Json(o).into_response(),
-        Err(e) => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error":e}))).into_response() }
+        Err(e) => err_resp(e) }
 }
 
 
@@ -458,16 +498,18 @@ fn school_prelim(inp: &SchoolPrelimInput) -> Result<serde_json::Value, String> {
     if qs.iter().any(|q| *q <= 0.0 || *q > 1.5) { return Err("q1–q6 調整因子須為正值（依初評表查值）".into()); }
     let q: f64 = qs.iter().product();
     let is = e * q;
-    let (level, advice) = if is < 80.0 { ("確有疑慮", "耐震能力不足、嚴重損壞疑慮，優先辦理詳細評估") }
-        else if is < 100.0 { ("有疑慮", "耐震能力不足疑慮，排入詳細評估") }
-        else { ("尚無疑慮", "尚無耐震安全疑慮，定期檢視維護") };
-    Ok(serde_json::json!({"e":e,"q":q,"is":is,"level":level,"advice":advice,
+    let (level, advice, level_en, advice_en) = if is < 80.0 { ("確有疑慮", "耐震能力不足、嚴重損壞疑慮，優先辦理詳細評估", "Serious concern", "Inadequate seismic capacity / serious damage concern; detailed evaluation first") }
+        else if is < 100.0 { ("有疑慮", "耐震能力不足疑慮，排入詳細評估", "Concern", "Possible inadequate seismic capacity; schedule detailed evaluation") }
+        else { ("尚無疑慮", "尚無耐震安全疑慮，定期檢視維護", "Acceptable", "No seismic safety concern; inspect and maintain periodically") };
+    Ok(serde_json::json!({"e":e,"q":q,"is":is,"level":level,"advice":advice,"level_en":level_en,"advice_en":advice_en,
         "q_factors":{"q1_symmetry":inp.q1,"q2_soft_story":inp.q2,"q3_crack_corrosion":inp.q3,"q4_deformation":inp.q4,"q5_plan":inp.q5,"q6_short_column":inp.q6},
         "thresholds":"Is<80 確有疑慮優先詳評；80–100 有疑慮；≥100 尚無疑慮（475年回歸期）",
-        "note":"初評僅供篩選排序，結論須經專業技師評估簽證；q 值依國教署106年初評作業規範/NCREE初評表查值"}))
+        "thresholds_en":"Is<80 serious concern, detailed evaluation first; 80-100 concern; >=100 acceptable (475-yr return period)",
+        "note":"初評僅供篩選排序，結論須經專業技師評估簽證；q 值依國教署106年初評作業規範/NCREE初評表查值",
+        "note_en":"Preliminary evaluation is for screening/prioritization only; conclusions require licensed engineer certification; q values per MOE 2017 preliminary specification / NCREE table"}))
 }
 async fn api_school_prelim(Json(inp): Json<SchoolPrelimInput>) -> impl IntoResponse {
-    match school_prelim(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>(StatusCode::BAD_REQUEST,Json(serde_json::json!({"error":e}))).into_response() }
+    match school_prelim(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>err_resp(e) }
 }
 
 #[derive(Deserialize)]
@@ -481,9 +523,9 @@ struct SchoolDetailInput {
 fn school_detail(inp: &SchoolDetailInput) -> Result<serde_json::Value, String> {
     if inp.capacity_pga_g <= 0.0 || inp.demand_pga_g <= 0.0 || inp.importance <= 0.0 { return Err("容量/需求PGA與用途係數須大於0".into()); }
     let cdr = inp.capacity_pga_g / (inp.demand_pga_g * inp.importance);
-    let (level, advice) = if cdr >= 1.0 { ("合格", "耐震容量達需求，無須補強") }
-        else if cdr >= 0.5 { ("不合格", "須補強（目標 CDR≥1）或拆建評估") }
-        else { ("高震損風險", "優先處理：補強或拆建，必要時限制使用") };
+    let (level, advice, level_en, advice_en) = if cdr >= 1.0 { ("合格", "耐震容量達需求，無須補強", "Pass", "Seismic capacity meets demand; no retrofit needed") }
+        else if cdr >= 0.5 { ("不合格", "須補強（目標 CDR≥1）或拆建評估", "Fail", "Retrofit required (target CDR>=1) or evaluate rebuild") }
+        else { ("高震損風險", "優先處理：補強或拆建，必要時限制使用", "High damage risk", "Priority action: retrofit or rebuild; restrict use if necessary") };
     // 材料試驗數量（詳評契約範本）：鑽心 每層 A≤600 至少3，A>600 N=3+(A-600)/400 無條件進位；氯離子每層至少1；中性化同鑽心；保護層/鋼筋探測梁柱各至少3處
     let mut tests = vec![];
     let (mut tc, mut tcl, mut tcover) = (0u32, 0u32, 0u32);
@@ -496,22 +538,22 @@ fn school_detail(inp: &SchoolDetailInput) -> Result<serde_json::Value, String> {
     let area = if inp.total_area_m2 > 0.0 { inp.total_area_m2 } else { inp.floor_areas_m2.iter().sum() };
     let unit = inp.unit_cost_ntd_m2.unwrap_or(4000.0);
     let methods = serde_json::json!([
-        {"method":"擴柱","en":"Column jacketing","適用":"柱強度/韌性不足","優點":"施工單純、影響空間小","限制":"增重、基礎負擔增加"},
-        {"method":"翼牆","en":"Wing walls","適用":"柱兩側增設、提升強度勁度","優點":"效果佳、常見於校舍","限制":"開窗面受限、短柱效應注意"},
-        {"method":"剪力牆","en":"Shear walls","適用":"整體強度勁度大幅不足","優點":"提升最大","限制":"基礎補強、平面配置影響"},
-        {"method":"鋼斜撐","en":"Steel braces","適用":"勁度不足、採光需求","優點":"乾式施工、工期短","限制":"接頭設計、挫屈"},
-        {"method":"碳纖維包覆","en":"CFRP wrapping","適用":"柱韌性/剪力補強","優點":"不增斷面、施工快","限制":"防火、防撞、強度提升有限"},
-        {"method":"隔震/消能","en":"Isolation/damping","適用":"重要建築","優點":"降低地震力","限制":"六層以下一般校舍不宜、造價高"}]);
-    Ok(serde_json::json!({"cdr":cdr,"level":level,"advice":advice,
-        "target":"補強後 CDR≥1","tests_per_floor":tests,
+        {"method":"擴柱","en":"Column jacketing","適用":"柱強度/韌性不足","applicable_en":"Inadequate column strength/ductility","優點":"施工單純、影響空間小","pros_en":"Simple construction, small space impact","限制":"增重、基礎負擔增加","limits_en":"Added weight and foundation load"},
+        {"method":"翼牆","en":"Wing walls","適用":"柱兩側增設、提升強度勁度","applicable_en":"Added beside columns to raise strength/stiffness","優點":"效果佳、常見於校舍","pros_en":"Effective; common in school buildings","限制":"開窗面受限、短柱效應注意","limits_en":"Limited by window walls; watch short-column effect"},
+        {"method":"剪力牆","en":"Shear walls","適用":"整體強度勁度大幅不足","applicable_en":"Major overall strength/stiffness deficiency","優點":"提升最大","pros_en":"Largest improvement","限制":"基礎補強、平面配置影響","limits_en":"Foundation strengthening; plan layout impact"},
+        {"method":"鋼斜撐","en":"Steel braces","適用":"勁度不足、採光需求","applicable_en":"Stiffness deficiency with daylighting needs","優點":"乾式施工、工期短","pros_en":"Dry construction, short schedule","限制":"接頭設計、挫屈","limits_en":"Connection design and buckling"},
+        {"method":"碳纖維包覆","en":"CFRP wrapping","適用":"柱韌性/剪力補強","applicable_en":"Column ductility/shear retrofit","優點":"不增斷面、施工快","pros_en":"No section enlargement, fast","限制":"防火、防撞、強度提升有限","limits_en":"Fire/impact protection; limited strength gain"},
+        {"method":"隔震/消能","en":"Isolation/damping","適用":"重要建築","applicable_en":"Important buildings","優點":"降低地震力","pros_en":"Reduces seismic force","限制":"六層以下一般校舍不宜、造價高","limits_en":"Not recommended for ordinary school buildings up to 6 stories; high cost"}]);
+    Ok(serde_json::json!({"cdr":cdr,"level":level,"advice":advice,"level_en":level_en,"advice_en":advice_en,
+        "target":"補強後 CDR≥1","target_en":"Post-retrofit CDR>=1","tests_per_floor":tests,
         "tests_total":{"cores":tc,"chloride":tcl,"carbonation":tc,"cover_points":tcover},
         "methods":methods,
         "cost_estimate":{"area_m2":area,"unit_cost_ntd_m2":unit,"total_ntd":area*unit,
-            "basis":"補強單價原則≤4,000元/m²（108年）；現行單價請以使用者輸入為準，修復費另計"},
-        "note":"詳評以容量譜法（TEASPA）求容量PGA；結論與補強設計須經專業技師簽證。CDR<0.5為計畫分流優先，非拆除硬門檻"}))
+            "basis":"補強單價原則≤4,000元/m²（108年）；現行單價請以使用者輸入為準，修復費另計","basis_en":"Unit-cost principle <= NT$4,000/m2 (2019); use current entered unit cost; repair cost extra"},
+        "note":"詳評以容量譜法（TEASPA）求容量PGA；結論與補強設計須經專業技師簽證。CDR<0.5為計畫分流優先，非拆除硬門檻","note_en":"Capacity PGA from capacity-spectrum method (TEASPA); conclusions and retrofit design require licensed engineer certification. CDR<0.5 is program triage priority, not a hard demolition threshold"}))
 }
 async fn api_school_detail(Json(inp): Json<SchoolDetailInput>) -> impl IntoResponse {
-    match school_detail(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>(StatusCode::BAD_REQUEST,Json(serde_json::json!({"error":e}))).into_response() }
+    match school_detail(&inp) { Ok(o)=>Json(o).into_response(), Err(e)=>err_resp(e) }
 }
 
 // 規範摘要庫（摘要非全文；來源：建築物耐震設計規範及解說111年修正/113年部分修正、校舍評估相關規定）
@@ -615,6 +657,85 @@ CodeEntry{id:"POW-1",title_zh:"輸配電設備裝置規則耐震",title_en:"Tran
 CodeEntry{id:"POW-2",title_zh:"變電所裝置耐震",title_en:"Substation installation seismic",ref_:"輸配電設備裝置規則｜經濟部能源署｜106/10/24修正｜第十八章",keywords:"變電所 第十八章 設備固定 substation",summary_zh:"第十八章變電所裝置規定，設備固定與間距應考量地震作用。",summary_en:"Chapter 18 substation installations, anchorage and clearances under earthquakes."},
 CodeEntry{id:"POW-3",title_zh:"電力設備耐震標準定位",title_en:"Power equipment seismic standards positioning",ref_:"輸配電設備裝置規則｜經濟部能源署｜106/10/24修正；CNS/IEC",keywords:"電力設備 CNS IEC 耐震試驗 equipment qualification",summary_zh:"電力設備耐震性能依CNS/IEC試驗與製造廠資格驗證，非建築規範範疇。",summary_en:"Equipment seismic qualification per CNS/IEC testing and manufacturer certification."},
 ];
+fn ref_en(r: &str) -> String {
+    let pairs: &[(&str,&str)] = &[
+        ("現行有效版次待交通部/運研所確認","current effective edition to be confirmed by MOTC/IOT"),
+        ("行政院核定、內政部推動","approved by Executive Yuan, promoted by MOI"),
+        ("建築物耐震設計規範","Building Seismic Design Code"),
+        ("混凝土結構設計規範","Concrete Structure Design Code"),
+        ("草案未頒布","draft not promulgated"),("修正草案研擬中","amendment draft in preparation"),
+        ("三版","3rd edition"),("同意","approved"),("推動","promoted"),
+        ("建築物耐震設計規範及解說","Building Seismic Design Code and Commentary"),
+        ("建築技術規則建築構造編","Building Technical Regulations, Structural Part"),
+        ("建築物混凝土結構設計規範","Concrete Structure Design Code for Buildings"),
+        ("鋼構造建築物鋼結構設計技術規範","Steel Structure Design Specification for Buildings"),
+        ("鋼骨鋼筋混凝土構造設計規範與解說","SRC Structure Design Code and Commentary"),
+        ("公路橋梁耐震設計規範","Highway Bridge Seismic Design Code"),
+        ("鐵路橋梁耐震設計規範","Railway Bridge Seismic Design Code"),
+        ("高中職及國中小校舍結構耐震能力初步評估作業規範","School Building Preliminary Seismic Evaluation Specification"),
+        ("高中職及國中小校舍結構耐震能力詳細評估作業規範","School Building Detailed Seismic Evaluation Specification"),
+        ("校舍初步評估作業規範","School Preliminary Evaluation Specification"),
+        ("校舍詳細評估作業規範","School Detailed Evaluation Specification"),
+        ("建築物實施耐震能力評估及補強方案","Public Building Seismic Evaluation and Retrofit Program"),
+        ("公有建築耐震評估補強方案","Public Building Evaluation and Retrofit Program"),
+        ("都市危險及老舊建築物加速重建條例","Urban Dangerous and Old Buildings Reconstruction Act"),
+        ("結構安全性能評估辦法","Structural Safety Performance Assessment Regulations"),
+        ("都市更新條例","Urban Renewal Act"),
+        ("建築物公共安全檢查簽證及申報辦法","Building Public Safety Inspection Certification and Declaration Regulations"),
+        ("水利建造物檢查及安全評估技術規範—蓄水與引水篇","Water Structure Inspection and Safety Assessment Technical Code - Storage/Diversion"),
+        ("水利建造物檢查及安全評估技術規範","Water Structure Inspection and Safety Assessment Technical Code"),
+        ("港灣構造物設計基準（防波堤/碼頭）","Harbor Structure Design Criteria (Breakwater/Wharf)"),
+        ("港灣構造物設計基準—防波堤","Harbor Structure Design Criteria - Breakwater"),
+        ("港灣構造物設計基準—碼頭","Harbor Structure Design Criteria - Wharf"),
+        ("輸配電設備裝置規則","Transmission and Distribution Equipment Installation Rules"),
+        ("內政部國土管理署","National Land Management Agency, MOI"),
+        ("內政部","Ministry of the Interior"),
+        ("交通部運研所研訂","Institute of Transportation, MOTC (drafted)"),
+        ("交通部運研所","Institute of Transportation, MOTC"),
+        ("交通部","Ministry of Transportation and Communications"),
+        ("教育部國教署","K-12 Education Administration, MOE"),
+        ("經濟部水利署","Water Resources Agency, MOEA"),
+        ("經濟部能源署","Energy Administration, MOEA"),
+        ("行政院核定、內政部推動","Approved by Executive Yuan, promoted by MOI"),
+        ("監察院114/12/18糾正","Control Yuan corrective measure 2025-12-18"),
+        ("部分修正","partial amendment"),("修正至","amended through"),("修正附表","amended appendix table"),
+        ("實質","substantive"),("修正","amended"),("頒布","promulgated"),("函頒","issued"),
+        ("施行","effective"),("生效","effective"),("勘誤","errata"),
+        ("版次待主管機關確認","edition to be confirmed by competent authority"),
+        ("版次待確認","edition to be confirmed"),
+        ("現行有效版次待交通部/運研所確認","current effective edition to be confirmed by MOTC/IOT"),
+        ("修正草案研擬中","amendment draft in preparation"),
+        ("草案未頒布","draft not promulgated"),
+        ("沿用","still in use"),("訂定","established"),("修訂","revised"),
+        ("公報亦見2010年標示","gazette also shows 2010 edition"),
+        ("第1–10章及附錄A–C","Chapters 1-10 and Appendices A-C"),
+        ("第7章、附錄A–C","Chapter 7, Appendices A-C"),
+        ("第9章、附錄B","Chapter 9, Appendix B"),("第10章、附錄C","Chapter 10, Appendix C"),
+        ("第7、8章","Chapters 7-8"),("第7章、8.9節","Chapter 7, Sec. 8.9"),
+        ("第十八章、容量設計","Chapter 18, capacity design"),
+        ("第十八章","Chapter 18"),("第十六章","Chapter 16"),
+        ("第8章","Chapter 8"),("第9章","Chapter 9"),("第10章","Chapter 10"),
+        ("第7章","Chapter 7"),("第4章","Chapter 4"),("第5章","Chapter 5"),
+        ("第1章","Chapter 1"),("第2章","Chapter 2"),("第3章","Chapter 3"),
+        ("第41-1、42條","Articles 41-1, 42"),("第43、43-1條","Articles 43, 43-1"),
+        ("第43-2、235-1、240條","Articles 43-2, 235-1, 240"),
+        ("第6、7條","Articles 6, 7"),("第57條","Article 57"),("第65條","Article 65"),
+        ("第4條","Article 4"),("共8章","8 chapters"),
+        ("規範","Code"),("表","Table "),("節"," Sec. "),("式","Eq. "),("章","Chapter "),
+        ("相關章節","related chapters"),("相關規範","related code"),
+        ("評估/設計要點","evaluation/design notes"),("分析要點","analysis notes"),
+        ("韌性設計","ductile design"),("補強要點","retrofit notes"),
+        ("校舍初評","school preliminary evaluation"),("校舍詳評","school detailed evaluation"),
+        ("詳評方法","detailed evaluation method"),("動力分析","dynamic analysis"),
+        ("詳評契約範本","detailed evaluation contract template"),
+        ("108年原則","2019 principle"),("國教署106年","MOE 2017"),
+        ("年版"," edition"),("年",""),("月","-"),("日",""),
+    ];
+    let mut out = r.to_string();
+    let mut sorted: Vec<_> = pairs.iter().collect(); sorted.sort_by_key(|(zh,_)| std::cmp::Reverse(zh.chars().count()));
+    for (zh,en) in sorted { out = out.replace(zh, en); }
+    out
+}
 #[derive(Deserialize)]
 struct CodeSearchQ { #[serde(default)] q: String }
 async fn api_code_search(axum::extract::Query(p): axum::extract::Query<CodeSearchQ>) -> impl IntoResponse {
@@ -622,10 +743,10 @@ async fn api_code_search(axum::extract::Query(p): axum::extract::Query<CodeSearc
     let hits: Vec<_> = CODE_ENTRIES.iter().filter(|e| q.is_empty() ||
         e.title_zh.contains(&p.q) || e.title_en.to_lowercase().contains(&q) ||
         e.keywords.to_lowercase().contains(&q) || e.summary_zh.contains(&p.q) || e.ref_.contains(&p.q) || e.id == p.q)
-        .map(|e| serde_json::json!({"id":e.id,"title_zh":e.title_zh,"title_en":e.title_en,"ref":e.ref_,
+        .map(|e| serde_json::json!({"id":e.id,"title_zh":e.title_zh,"title_en":e.title_en,"ref":e.ref_,"ref_en":ref_en(e.ref_),
             "summary_zh":e.summary_zh,"summary_en":e.summary_en})).collect();
     Json(serde_json::json!({"query":p.q,"count":hits.len(),"total":CODE_ENTRIES.len(),"results":hits,
-        "note":"摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文"}))
+        "note":"摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文","note_en":"Summaries only, not full code text; copyright belongs to the competent authority; design per the latest official code"}))
 }
 
 #[tokio::main]

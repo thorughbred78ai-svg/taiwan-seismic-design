@@ -18,7 +18,7 @@ section.wide{max-width:1300px;margin:auto;padding:16px}
 .result{font-size:15px;line-height:1.8}.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#dcfce7;color:#14532d;font-weight:700}
 .codeitem{border-bottom:1px solid #e2e8f0;padding:10px 0}.codeitem b{color:#14532d}
 </style></head><body>
-<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p>耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p></header>
+<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p data-i18n="subtitle">耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p></header>
 <nav class="tabs">
 <button data-tab="basic" class="on" onclick="showTab('basic')" data-i18n="tab_basic">基本設計</button>
 <button data-tab="advanced" onclick="showTab('advanced')" data-i18n="tab_adv">進階分析</button>
@@ -27,42 +27,42 @@ section.wide{max-width:1300px;margin:auto;padding:16px}
 <button onclick="loadExample()" data-i18n="example">範例一鍵載入</button></nav>
 <div id="panel-basic" class="panel on"><main>
 <form class="card" id="f">
-<label title="表2-1全國327鄉鎮市區">工址搜尋（全台327鄉鎮市區，表2-1）</label><input id="zsearch" placeholder="輸入縣市或區名，如：花蓮、龍潭">
-<div class="row"><div><label>縣市</label><select id="city"></select></div>
-<div><label>鄉鎮市區</label><select id="zone"></select></div></div>
+<label data-i18n-title="site_search_title" title="表2-1全國327鄉鎮市區"><span data-i18n="site_search">工址搜尋（全台327鄉鎮市區，表2-1）</span></label><input id="zsearch" data-i18n-ph="zsearch_ph" placeholder="輸入縣市或區名，如：花蓮、龍潭">
+<div class="row"><div><label><span data-i18n="city">縣市</span></label><select id="city"></select></div>
+<div><label><span data-i18n="district">鄉鎮市區</span></label><select id="zone"></select></div></div>
 <div id="faultnote" class="note"></div>
 <div class="row"><div><label>SSD</label><input id="ssd" type="number" step="0.01"></div><div><label>S1D</label><input id="s1d" type="number" step="0.01"></div>
 <div><label>SSM</label><input id="ssm" type="number" step="0.01"></div><div><label>S1M</label><input id="s1m" type="number" step="0.01"></div></div>
-<label>地盤分類（2.5節，VS30）</label><select id="site"><option value="1">第一類 堅實（≥270 m/s）</option><option value="2" selected>第二類 普通（180–270 m/s）</option><option value="3">第三類 軟弱（&lt;180 m/s）</option></select>
-<div class="row"><div><label>高度 hn (m)</label><input id="hn" type="number" step="0.1" value="21"></div>
-<div><label>週期 T (s，空=經驗公式）</label><input id="period" type="number" step="0.001"></div></div>
-<label>構造（經驗週期 2.6節）</label><select id="material"><option value="steel">鋼構造 0.085hn^3/4</option><option value="rc" selected>RC/SRC/偏心斜撐 0.070hn^3/4</option><option value="other">其他 0.050hn^3/4</option></select>
-<label>結構系統（表1-3 韌性容量 R）</label><select id="system">
-<option value="4.8">特殊抗彎矩構架（鋼/RC/SRC）R=4.8</option><option value="4.8">具SMRF二元系統剪力牆/偏心斜撐 R=4.8</option>
-<option value="4.8">挫屈束制支撐 R=4.8</option><option value="4.2">構架系統鋼板牆 R=4.2</option><option value="4.0">特殊鋼桁抗彎矩構架 R=4.0</option>
-<option value="3.6">構架系統RC牆（SRC邊界）R=3.6</option><option value="3.2">部分韌性抗彎矩構架（鋼）R=3.2</option>
-<option value="3.2">輕構架牆具剪力嵌版 R=3.2</option><option value="2.8">部分韌性抗彎矩構架（RC）R=2.8</option><option value="custom">自訂 R（依表1-3查值）</option></select>
+<label><span data-i18n="site_class">地盤分類（2.5節，VS30）</span></label><select id="site"><option value="1"><span data-i18n="site1">第一類 堅實（≥270 m/s）</span></option><option value="2" selected><span data-i18n="site2">第二類 普通（180–270 m/s）</span></option><option value="3"><span data-i18n="site3">第三類 軟弱（&lt;180 m/s）</span></option></select>
+<div class="row"><div><label><span data-i18n="hn">高度 hn (m)</span></label><input id="hn" type="number" step="0.1" value="21"></div>
+<div><label><span data-i18n="period">週期 T (s，空=經驗公式）</span></label><input id="period" type="number" step="0.001"></div></div>
+<label><span data-i18n="material">構造（經驗週期 2.6節）</span></label><select id="material"><option value="steel"><span data-i18n="mat_steel">鋼構造 0.085hn^3/4</span></option><option value="rc" selected><span data-i18n="mat_rc">RC/SRC/偏心斜撐 0.070hn^3/4</span></option><option value="other"><span data-i18n="mat_other">其他 0.050hn^3/4</span></option></select>
+<label><span data-i18n="system">結構系統（表1-3 韌性容量 R）</span></label><select id="system">
+<option value="4.8"><span data-i18n="sys1">特殊抗彎矩構架（鋼/RC/SRC）R=4.8</span></option><option value="4.8"><span data-i18n="sys2">具SMRF二元系統剪力牆/偏心斜撐 R=4.8</span></option>
+<option value="4.8"><span data-i18n="sys3">挫屈束制支撐 R=4.8</span></option><option value="4.2"><span data-i18n="sys4">構架系統鋼板牆 R=4.2</span></option><option value="4.0"><span data-i18n="sys5">特殊鋼桁抗彎矩構架 R=4.0</span></option>
+<option value="3.6"><span data-i18n="sys6">構架系統RC牆（SRC邊界）R=3.6</span></option><option value="3.2"><span data-i18n="sys7">部分韌性抗彎矩構架（鋼）R=3.2</span></option>
+<option value="3.2"><span data-i18n="sys8">輕構架牆具剪力嵌版 R=3.2</span></option><option value="2.8"><span data-i18n="sys9">部分韌性抗彎矩構架（RC）R=2.8</span></option><option value="custom"><span data-i18n="sys_custom">自訂 R（依表1-3查值）</span></option></select>
 <div class="row"><div><label>R</label><input id="r" type="number" step="0.1" value="4.8"></div>
-<div><label>用途係數 I（2.8節）</label><select id="imp"><option value="1.5">第一/二類 I=1.5</option><option value="1.25">第三類 I=1.25</option><option value="1" selected>第四類 I=1.0</option></select></div>
-<div><label>αy（2.9節）</label><select id="ay"><option value="1.5" selected>RC極限強度 1.5</option><option value="1.2">鋼容許應力 1.2</option><option value="1">鋼/SRC極限設計 1.0</option></select></div>
-<div><label>阻尼比 ξ %（表3-1）</label><input id="xi" type="number" step="0.5" value="5"></div></div>
-<label title="W：全部靜載重，單位與V一致">建築物全部靜載重 W（tf 或 kN）</label><input id="w" type="number" step="1" value="6000">
-<label>樓層（每行：名稱,重量,高度m,層勁度,降伏層剪力；勁度/降伏供進階分析）</label>
+<div><label><span data-i18n="imp_label">用途係數 I（2.8節）</span></label><select id="imp"><option value="1.5"><span data-i18n="imp15">第一/二類 I=1.5</span></option><option value="1.25"><span data-i18n="imp125">第三類 I=1.25</span></option><option value="1" selected><span data-i18n="imp10">第四類 I=1.0</span></option></select></div>
+<div><label><span data-i18n="ay_label">αy（2.9節）</span></label><select id="ay"><option value="1.5" selected><span data-i18n="ay15">RC極限強度 1.5</span></option><option value="1.2"><span data-i18n="ay12">鋼容許應力 1.2</span></option><option value="1"><span data-i18n="ay10">鋼/SRC極限設計 1.0</span></option></select></div>
+<div><label><span data-i18n="xi_label">阻尼比 ξ %（表3-1）</span></label><input id="xi" type="number" step="0.5" value="5"></div></div>
+<label data-i18n-title="weight_title" title="W：全部靜載重，單位與V一致"><span data-i18n="weight_label">建築物全部靜載重 W（tf 或 kN）</span></label><input id="w" type="number" step="1" value="6000">
+<label><span data-i18n="floors_label">樓層（每行：名稱,重量,高度m,層勁度,降伏層剪力；勁度/降伏供進階分析）</span></label>
 <textarea id="floors" rows="7">1F,1000,3.5,250000,900
 2F,1000,7,240000,850
 3F,1000,10.5,230000,800
 4F,1000,14,220000,700
 5F,1000,17.5,210000,600
 RF,1000,21,200000,500</textarea>
-<button type="submit">計算</button>
-<button type="button" class="alt noprint" onclick="window.print()">列印 / 匯出 PDF 計算書</button>
-<p class="note">鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。</p>
+<button type="submit"><span data-i18n="btn_calc">計算</span></button>
+<button type="button" class="alt noprint" onclick="window.print()"><span data-i18n="btn_print">列印 / 匯出 PDF 計算書</span></button>
+<p class="note"><span data-i18n="basic_note">鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。</span></p>
 </form>
 <section>
-<div class="card"><div>設計水平總橫力 V<sub>design</sub></div><div class="big" id="v">—</div><div id="gov" class="note"></div><div id="warn"></div>
-<canvas id="chart" width="900" height="340"></canvas><p class="note">藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T</p></div>
-<div class="card" style="margin-top:16px"><h3>計算過程（條號標註）</h3><ol id="steps"></ol></div>
-<div class="card" style="margin-top:16px"><h3>地震力豎向分配（2.11節）</h3><table id="dist"><thead><tr><th>樓層</th><th>重量</th><th>高度(m)</th><th>Fx</th><th>層剪力</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><div><span data-i18n="v_label">設計水平總橫力 V</span><sub>design</sub></div><div class="big" id="v">—</div><div id="gov" class="note"></div><div id="warn"></div>
+<canvas id="chart" width="900" height="340"></canvas><p class="note"><span data-i18n="chart_note">藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T</span></p></div>
+<div class="card" style="margin-top:16px"><h3><span data-i18n="steps_title">計算過程（條號標註）</span></h3><ol id="steps"></ol></div>
+<div class="card" style="margin-top:16px"><h3><span data-i18n="dist_title">地震力豎向分配（2.11節）</span></h3><table id="dist"><thead><tr><th><span data-i18n="th_floor">樓層</span></th><th><span data-i18n="th_weight">重量</span></th><th><span data-i18n="th_height">高度(m)</span></th><th>Fx</th><th><span data-i18n="th_shear">層剪力</span></th></tr></thead><tbody></tbody></table></div>
 </section></main></div>
 
 <div id="panel-advanced" class="panel"><section class="wide"><div class="card">
@@ -71,25 +71,25 @@ RF,1000,21,200000,500</textarea>
 <button class="alt" onclick="modal()" data-i18n="btn_modal">多振態反應譜分析（CQC）</button>
 <button class="alt" onclick="pushover()" data-i18n="btn_push">Pushover 容量曲線（簡化）</button>
 <button class="alt" onclick="sdof()" data-i18n="btn_sdof">SDOF 歷時分析（Newmark）</button>
-</div><div class="card" style="margin-top:16px"><h3>進階分析結果</h3><div id="adv" class="note">多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）</div><canvas id="advchart" width="900" height="300"></canvas></div>
+</div><div class="card" style="margin-top:16px"><h3><span data-i18n="adv_result_title">進階分析結果</span></h3><div id="adv" class="note"><span data-i18n="adv_placeholder">多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）</span></div><canvas id="advchart" width="900" height="300"></canvas></div>
 </section></div>
 
 <div id="panel-school" class="panel"><section class="wide"><div class="grid2">
 <div class="card"><h3 data-i18n="prelim">校舍耐震初步評估（Is=E×Q）</h3>
-<label title="基本耐震性能，依初評表由柱/牆斷面積計算或直接輸入" data-i18n="e_label">基本耐震性能 E</label>
+<label data-i18n-title="e_title" title="基本耐震性能，依初評表由柱/牆斷面積計算或直接輸入" data-i18n="e_label">基本耐震性能 E</label>
 <input id="sc_e" type="number" step="0.1" value="120">
-<label data-i18n="q1">q1 平面及立面對稱性</label><select id="sc_q1"><option value="1.05">無凹角無不規則 1.05</option><option value="1" selected>凹角&lt;15% 1.0</option><option value="0.95">凹角≥15% 0.95</option></select>
-<label data-i18n="q2">q2 軟弱層顯著性</label><select id="sc_q2"><option value="1" selected>牆中斷&lt;1/3：1.0</option><option value="0.9">1/3–2/3：0.9</option><option value="0.8">≥2/3：0.8</option></select>
-<label data-i18n="q3">q3 裂縫鏽蝕滲水</label><select id="sc_q3"><option value="1" selected>無 1.0</option><option value="0.95">稍有 0.95</option><option value="0.9">嚴重 0.9</option></select>
-<label data-i18n="q4">q4 變形程度</label><select id="sc_q4"><option value="1" selected>無明顯變形 1.0</option><option value="0.9">明顯變形 0.9</option></select>
-<label data-i18n="q5">q5 平面耐震性</label><select id="sc_q5"><option value="1" selected>走廊外無柱 1.0</option><option value="1.1">單走廊廊外有柱/中間走廊 1.1</option><option value="1.2">雙走廊廊外有柱 1.2</option></select>
-<label data-i18n="q6">q6 短柱嚴重性</label><select id="sc_q6"><option value="1" selected>短柱&lt;50%：1.0</option><option value="0.9">短柱≥50%：0.9</option></select>
+<label data-i18n="q1">q1 平面及立面對稱性</label><select id="sc_q1"><option value="1.05"><span data-i18n="q1a">無凹角無不規則 1.05</span></option><option value="1" selected><span data-i18n="q1b">凹角&lt;15% 1.0</span></option><option value="0.95"><span data-i18n="q1c">凹角≥15% 0.95</span></option></select>
+<label data-i18n="q2">q2 軟弱層顯著性</label><select id="sc_q2"><option value="1" selected><span data-i18n="q2a">牆中斷&lt;1/3：1.0</span></option><option value="0.9"><span data-i18n="q2b">1/3–2/3：0.9</span></option><option value="0.8"><span data-i18n="q2c">≥2/3：0.8</span></option></select>
+<label data-i18n="q3">q3 裂縫鏽蝕滲水</label><select id="sc_q3"><option value="1" selected><span data-i18n="q3a">無 1.0</span></option><option value="0.95"><span data-i18n="q3b">稍有 0.95</span></option><option value="0.9"><span data-i18n="q3c">嚴重 0.9</span></option></select>
+<label data-i18n="q4">q4 變形程度</label><select id="sc_q4"><option value="1" selected><span data-i18n="q4a">無明顯變形 1.0</span></option><option value="0.9"><span data-i18n="q4b">明顯變形 0.9</span></option></select>
+<label data-i18n="q5">q5 平面耐震性</label><select id="sc_q5"><option value="1" selected><span data-i18n="q5a">走廊外無柱 1.0</span></option><option value="1.1"><span data-i18n="q5b">單走廊廊外有柱/中間走廊 1.1</span></option><option value="1.2"><span data-i18n="q5c">雙走廊廊外有柱 1.2</span></option></select>
+<label data-i18n="q6">q6 短柱嚴重性</label><select id="sc_q6"><option value="1" selected><span data-i18n="q6a">短柱&lt;50%：1.0</span></option><option value="0.9"><span data-i18n="q6b">短柱≥50%：0.9</span></option></select>
 <button onclick="schoolPrelim()" data-i18n="btn_prelim">計算初評 Is</button>
 <div id="sc_prelim_out" class="result"></div>
 <p class="note" data-i18n="prelim_note">Is&lt;80 確有疑慮優先詳評；80–100 有疑慮；≥100 尚無疑慮。依國教署106年初評作業規範/NCREE，結論須經技師簽證。</p></div>
 
 <div class="card"><h3 data-i18n="detail">校舍耐震詳細評估（CDR）與補強</h3>
-<label title="容量譜法求得之耐震容量地表加速度" data-i18n="cap">容量 PGA (g)</label><input id="sc_cap" type="number" step="0.01" value="0.24">
+<label data-i18n-title="cap_title" title="容量譜法求得之耐震容量地表加速度" data-i18n="cap">容量 PGA (g)</label><input id="sc_cap" type="number" step="0.01" value="0.24">
 <label data-i18n="dem">475年需求 PGA (g)</label><input id="sc_dem" type="number" step="0.01" value="0.32">
 <label data-i18n="imp">用途係數 I（學校1.5）</label><input id="sc_imp" type="number" step="0.05" value="1.5">
 <label data-i18n="areas">各層樓地板面積 m²（逗號分隔，供試驗數量）</label><input id="sc_areas" value="500,1000,1000">
@@ -101,24 +101,25 @@ RF,1000,21,200000,500</textarea>
 
 <div id="panel-code" class="panel"><section class="wide"><div class="card">
 <h3 data-i18n="code_title">台灣耐震相關規範關鍵字查詢（17類）</h3>
-<div class="row"><input id="code_q" placeholder="關鍵字，如：反應譜 / base shear / CDR / 短柱">
+<div class="row"><input id="code_q" data-i18n-ph="code_ph" placeholder="關鍵字，如：反應譜 / base shear / CDR / 短柱">
 <button style="margin:0" onclick="codeSearch()" data-i18n="btn_search">查詢</button></div>
 <div id="code_out"></div>
 <p class="note" data-i18n="code_note">摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文。</p>
 </div></section></div>
 <script>
 let zones=[],basin=[];
+const CITY_EN={'基隆市':'Keelung City','臺北市':'Taipei City','新北市':'New Taipei City','桃園市':'Taoyuan City','新竹市':'Hsinchu City','新竹縣':'Hsinchu County','苗栗縣':'Miaoli County','臺中市':'Taichung City','彰化縣':'Changhua County','南投縣':'Nantou County','雲林縣':'Yunlin County','嘉義市':'Chiayi City','嘉義縣':'Chiayi County','臺南市':'Tainan City','高雄市':'Kaohsiung City','屏東縣':'Pingtung County','宜蘭縣':'Yilan County','花蓮縣':'Hualien County','臺東縣':'Taitung County','澎湖縣':'Penghu County','金門縣':'Kinmen County','連江縣':'Lienchiang County'};
+function buildCities(keep){const cs=document.getElementById('city');cs.innerHTML='';
+ [...new Set(zones.map(z=>z.city))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=LANG==='en'?(CITY_EN[c]||c):c;cs.append(o)});
+ let o=document.createElement('option');o.value='臺北盆地';o.textContent=LANG==='en'?'Taipei/New Taipei (Taipei Basin)':'臺北市/新北市（臺北盆地）';cs.append(o);
+ o=document.createElement('option');o.value='自訂';o.textContent=LANG==='en'?'Custom coefficients':'自訂係數';cs.append(o);
+ cs.value=keep||'桃園市';}
 async function init(){const d=await(await fetch('/api/zones')).json();zones=d.zones;basin=d.taipei_basin;
- const cities=[...new Set(zones.map(z=>z.city))];
- const cs=document.getElementById('city');
- cities.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cs.append(o)});
- let o=document.createElement('option');o.value='臺北盆地';o.textContent='臺北市/新北市（臺北盆地）';cs.append(o);
- o=document.createElement('option');o.value='自訂';o.textContent='自訂係數';cs.append(o);
- cs.value='桃園市';fillDistricts();calc();}
+ buildCities('桃園市');fillDistricts();setLang(LANG);calc();}
 function fillDistricts(){const c=document.getElementById('city').value,sel=document.getElementById('zone');sel.innerHTML='';
- if(c==='臺北盆地'){basin.forEach(b=>{let o=document.createElement('option');o.value='basin:'+b.zone;o.textContent=b.zone+'（表2-6c）';sel.append(o)});}
- else if(c==='自訂'){let o=document.createElement('option');o.value='custom';o.textContent='自訂係數（依表2-1查值）';sel.append(o);}
- else zones.forEach((z,i)=>{if(z.city!==c)return;let o=document.createElement('option');o.value=i;o.textContent=z.district+(z.fault?'（鄰近斷層）':'');sel.append(o)});
+ if(c==='臺北盆地'){basin.forEach(b=>{let o=document.createElement('option');o.value='basin:'+b.zone;o.textContent=(LANG==='en'?({'臺北一區':'Taipei Zone 1','臺北二區':'Taipei Zone 2','臺北三區':'Taipei Zone 3'}[b.zone]||b.zone)+' (Table 2-6c)':b.zone+'（表2-6c）');sel.append(o)});}
+ else if(c==='自訂'){let o=document.createElement('option');o.value='custom';o.textContent=LANG==='en'?'Custom coefficients (per Table 2-1)':'自訂係數（依表2-1查值）';sel.append(o);}
+ else zones.forEach((z,i)=>{if(z.city!==c)return;let o=document.createElement('option');o.value=i;o.textContent=z.district+(z.fault?(LANG==='en'?' (near fault)':'（鄰近斷層）'):'');sel.append(o)});
  applyZone();}
 document.getElementById('city').onchange=()=>{fillDistricts();calc()};
 document.getElementById('zsearch').oninput=e=>{const q=e.target.value.trim();if(!q)return;
@@ -128,7 +129,7 @@ document.getElementById('zsearch').oninput=e=>{const q=e.target.value.trim();if(
 function applyZone(){const v=document.getElementById('zone').value;const fn=document.getElementById('faultnote');
  if(v==='custom'||v.startsWith('basin')){fn.textContent='';return}const z=zones[+v];
  ssd.value=z.ssd;s1d.value=z.s1d;ssm.value=z.ssm;s1m.value=z.s1m;
- fn.textContent=z.fault?('鄰近斷層：'+z.fault+'；近斷層工址請依表2-3以距離內插（API /api/near-fault）後以自訂值覆寫'):'';}
+ fn.textContent=z.fault?(LANG==='en'?('Near fault: '+z.fault+' (official Chinese fault name); interpolate by distance per Table 2-3 (API /api/near-fault) and override with custom values'):('鄰近斷層：'+z.fault+'；近斷層工址請依表2-3以距離內插（API /api/near-fault）後以自訂值覆寫')):'';}
 zone.onchange=()=>{applyZone();calc()};
 system.onchange=()=>{if(system.value!=='custom')r.value=system.value};
 const $=id=>document.getElementById(id);
@@ -138,11 +139,11 @@ async function calc(){const v=$('zone').value;
   site:+$('site').value,damping_pct:+$('xi').value,hn:+$('hn').value||null,period:+$('period').value||null,material:$('material').value,
   r:+$('r').value,importance:+$('imp').value,alpha_y:+$('ay').value,weight:+$('w').value,floors};
  const res=await fetch('/api/base-shear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
- const o=await res.json();if(o.error){$('v').textContent=o.error;return}
+ const o=await res.json();if(o.error){$('v').textContent=LANG==='en'?(o.error_en||o.error):o.error;return}
  $('v').textContent=o.v_design.toFixed(2)+'（V/W='+(o.v_design/body.weight).toFixed(4)+'）';
- $('gov').textContent='控制：'+o.governing+'｜VD='+o.vd.toFixed(2)+' V*='+o.v_star.toFixed(2)+' VM='+o.v_m.toFixed(2)+' Ft='+o.ft.toFixed(2)+'｜T='+o.period.toFixed(3)+'s SaD='+o.sa_d.toFixed(4)+' Fu='+o.fu.toFixed(3);
- $('warn').innerHTML=o.warnings.map(w=>'<div class="warn">'+w+'</div>').join('');
- $('steps').innerHTML=o.steps.map(s=>'<li>'+s+'</li>').join('');
+ $('gov').textContent=(LANG==='en'?'Governed by: '+(o.governing_en||o.governing):'控制：'+o.governing)+'｜VD='+o.vd.toFixed(2)+' V*='+o.v_star.toFixed(2)+' VM='+o.v_m.toFixed(2)+' Ft='+o.ft.toFixed(2)+'｜T='+o.period.toFixed(3)+'s SaD='+o.sa_d.toFixed(4)+' Fu='+o.fu.toFixed(3);
+ $('warn').innerHTML=(LANG==='en'?(o.warnings_en||o.warnings):o.warnings).map(w=>'<div class="warn">'+w+'</div>').join('');
+ $('steps').innerHTML=(LANG==='en'?(o.steps_en||o.steps):o.steps).map(s=>'<li>'+s+'</li>').join('');
  document.querySelector('#dist tbody').innerHTML=o.distribution.slice().reverse().map(d=>`<tr><td>${d.name}</td><td>${d.weight}</td><td>${d.height}</td><td>${d.fx.toFixed(2)}</td><td>${d.shear.toFixed(2)}</td></tr>`).join('');
  draw(o);}
 function draw(o){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
@@ -164,21 +165,24 @@ function drawXY(pts,xlab,ylab){const c=$('advchart'),x=c.getContext('2d');x.clea
  x.fillText(xlab,c.width-120,c.height-8);x.fillText(ylab,5,20);
  x.strokeStyle='#2563eb';x.lineWidth=2;x.beginPath();
  pts.forEach((p,j)=>{const px=L+W*p[0]/mx,py=10+H-H*p[1]/my;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();}
-async function modal(){const o=await postAdv('/api/modal',{...specBody(),stories:stories(),combination:'cqc'});
- if(o.error){$('adv').textContent=o.error;return}
- $('adv').innerHTML='<b>多振態反應譜（CQC）基底剪力='+o.base_shear.toFixed(1)+'</b><br>'+
-  o.modes.map(m=>'振態'+m.mode+' T='+m.period.toFixed(3)+'s Sa='+m.sa.toFixed(3)+' 有效質量比='+(m.eff_mass_ratio*100).toFixed(1)+'%').join('<br>')+'<br>'+
-  o.floors.slice().reverse().map(f=>f.name+' 位移='+(f.disp_m*100).toFixed(2)+'cm 層間位移角='+(f.drift_ratio*100).toFixed(3)+'% 層剪力='+f.shear.toFixed(1)+' 傾覆力矩='+f.overturning.toFixed(1)).join('<br>')+'<br>'+o.note;
- drawXY(o.floors.map(f=>[f.shear,f.height]),'層剪力','高度(m)');}
-async function pushover(){const o=await postAdv('/api/pushover',{...specBody(),stories:stories()});
- if(o.error){$('adv').textContent=o.error;return}
- $('adv').innerHTML='<b>Pushover（簡化）T1='+o.period1.toFixed(3)+'s 需求屋頂位移='+(o.demand.roof_disp_m*100).toFixed(1)+'cm 延性需求≈'+o.ductility_approx.toFixed(2)+'</b><br>降伏順序：'+
-  o.yield_order.map(y=>y.name+'(Vb='+y.base_shear_at_yield.toFixed(0)+')').join(' → ')+'<br>'+o.note;
- drawXY(o.curve.map(p=>[p.roof_disp_m,p.base_shear]),'屋頂位移(m)','基底剪力');}
-async function sdof(){const t=parseFloat($('period').value)||0.6;
+async function modal(){window._advKind='modal';const o=await postAdv('/api/modal',{...specBody(),stories:stories(),combination:'cqc'});
+ if(o.error){$('adv').textContent=LANG==='en'?(o.error_en||o.error):o.error;return}
+ const en=LANG==='en';
+ $('adv').innerHTML='<b>'+(en?'Modal response spectrum (CQC) base shear=':'多振態反應譜（CQC）基底剪力=')+o.base_shear.toFixed(1)+'</b><br>'+
+  o.modes.map(m=>(en?'Mode ':'振態')+m.mode+' T='+m.period.toFixed(3)+'s Sa='+m.sa.toFixed(3)+(en?' effective mass ratio=':' 有效質量比=')+(m.eff_mass_ratio*100).toFixed(1)+'%').join('<br>')+'<br>'+
+  o.floors.slice().reverse().map(f=>f.name+(en?' disp=':' 位移=')+(f.disp_m*100).toFixed(2)+'cm '+(en?'drift ratio=':'層間位移角=')+(f.drift_ratio*100).toFixed(3)+'% '+(en?'story shear=':'層剪力=')+f.shear.toFixed(1)+(en?' overturning moment=':' 傾覆力矩=')+f.overturning.toFixed(1)).join('<br>')+'<br>'+(en?(o.note_en||o.note):o.note);
+ drawXY(o.floors.map(f=>[f.shear,f.height]),en?'Story shear':'層剪力',en?'Height (m)':'高度(m)');}
+async function pushover(){window._advKind='pushover';const o=await postAdv('/api/pushover',{...specBody(),stories:stories()});
+ if(o.error){$('adv').textContent=LANG==='en'?(o.error_en||o.error):o.error;return}
+ const en=LANG==='en';
+ $('adv').innerHTML='<b>'+(en?'Pushover (simplified) T1=':'Pushover（簡化）T1=')+o.period1.toFixed(3)+'s '+(en?'demand roof displacement=':'需求屋頂位移=')+(o.demand.roof_disp_m*100).toFixed(1)+'cm '+(en?'ductility demand approx. ':'延性需求≈')+o.ductility_approx.toFixed(2)+'</b><br>'+(en?'Yield order: ':'降伏順序：')+
+  o.yield_order.map(y=>y.name+'(Vb='+y.base_shear_at_yield.toFixed(0)+')').join(' -> ')+'<br>'+(en?(o.note_en||o.note):o.note);
+ drawXY(o.curve.map(p=>[p.roof_disp_m,p.base_shear]),en?'Roof displacement (m)':'屋頂位移(m)',en?'Base shear':'基底剪力');}
+async function sdof(){window._advKind='sdof';const t=parseFloat($('period').value)||0.6;
  const o=await postAdv('/api/sdof',{period:t,damping_pct:+$('xi').value,dt:0.01,builtin:'sine',duration:10,amplitude_g:0.4});
- if(o.error){$('adv').textContent=o.error;return}
- $('adv').innerHTML='<b>SDOF Newmark（T='+t+'s，內建衰減正弦波0.4g）</b> 峰值位移='+(o.peak_disp_m*100).toFixed(2)+'cm 峰值速度='+o.peak_vel_m_s.toFixed(3)+'m/s 峰值絕對加速度='+o.peak_abs_accel_g.toFixed(3)+'g<br>'+o.note;
+ if(o.error){$('adv').textContent=LANG==='en'?(o.error_en||o.error):o.error;return}
+ const en=LANG==='en';
+ $('adv').innerHTML='<b>SDOF Newmark (T='+t+'s, '+(en?'built-in decaying sine 0.4g':'內建衰減正弦波0.4g')+')</b> '+(en?'peak displacement=':'峰值位移=')+(o.peak_disp_m*100).toFixed(2)+'cm '+(en?'peak velocity=':'峰值速度=')+o.peak_vel_m_s.toFixed(3)+'m/s '+(en?'peak absolute acceleration=':'峰值絕對加速度=')+o.peak_abs_accel_g.toFixed(3)+'g<br>'+(en?(o.note_en||o.note):o.note);
  drawXY(o.series.map(p=>[p[0],p[1]]),'t(s)','u(m)');}
 
 // ---- tabs / i18n / school / code search ----
@@ -209,10 +213,73 @@ const I18N={
  code_title:{zh:'台灣耐震相關規範關鍵字查詢（17類）',en:'Taiwan Seismic Codes Keyword Search (17 categories)'},
  btn_search:{zh:'查詢',en:'Search'},
  code_note:{zh:'摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文。',en:'Summaries only, not full code text; follow the latest official code.'},
+
+ subtitle:{zh:'耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證',en:'Seismic design (base shear / spectrum / advanced analysis) · School preliminary & detailed evaluation · Taiwan seismic codes (17 categories) · Creator HHHuang · Preliminary reference; engineer certification required'},
+ site_search:{zh:'工址搜尋（全台327鄉鎮市區，表2-1）',en:'Site search (327 districts, Table 2-1)'},
+ site_search_title:{zh:'表2-1全國327鄉鎮市區',en:'Table 2-1: all 327 townships/districts'},
+ zsearch_ph:{zh:'輸入縣市或區名，如：花蓮、龍潭',en:'Enter city or district name (Chinese), e.g. district name'},
+ city:{zh:'縣市',en:'City/County'},district:{zh:'鄉鎮市區',en:'Township/District'},
+ site_class:{zh:'地盤分類（2.5節，VS30）',en:'Site class (Sec. 2.5, VS30)'},
+ site1:{zh:'第一類 堅實（≥270 m/s）',en:'Class 1 Firm (>=270 m/s)'},
+ site2:{zh:'第二類 普通（180–270 m/s）',en:'Class 2 Medium (180-270 m/s)'},
+ site3:{zh:'第三類 軟弱（<180 m/s）',en:'Class 3 Soft (<180 m/s)'},
+ hn:{zh:'高度 hn (m)',en:'Height hn (m)'},period:{zh:'週期 T (s，空=經驗公式）',en:'Period T (s, blank = empirical)'},
+ material:{zh:'構造（經驗週期 2.6節）',en:'Structure type (empirical period, Sec. 2.6)'},
+ mat_steel:{zh:'鋼構造 0.085hn^3/4',en:'Steel 0.085hn^3/4'},
+ mat_rc:{zh:'RC/SRC/偏心斜撐 0.070hn^3/4',en:'RC/SRC/eccentric braces 0.070hn^3/4'},
+ mat_other:{zh:'其他 0.050hn^3/4',en:'Other 0.050hn^3/4'},
+ system:{zh:'結構系統（表1-3 韌性容量 R）',en:'Structural system (Table 1-3, ductility R)'},
+ sys1:{zh:'特殊抗彎矩構架（鋼/RC/SRC）R=4.8',en:'Special moment frame (steel/RC/SRC) R=4.8'},
+ sys2:{zh:'具SMRF二元系統剪力牆/偏心斜撐 R=4.8',en:'Dual system with SMRF, shear walls/eccentric braces R=4.8'},
+ sys3:{zh:'挫屈束制支撐 R=4.8',en:'Buckling-restrained braces R=4.8'},
+ sys4:{zh:'構架系統鋼板牆 R=4.2',en:'Frame system with steel plate walls R=4.2'},
+ sys5:{zh:'特殊鋼桁抗彎矩構架 R=4.0',en:'Special steel truss moment frame R=4.0'},
+ sys6:{zh:'構架系統RC牆（SRC邊界）R=3.6',en:'Frame system RC walls (SRC boundary) R=3.6'},
+ sys7:{zh:'部分韌性抗彎矩構架（鋼）R=3.2',en:'Partially ductile moment frame (steel) R=3.2'},
+ sys8:{zh:'輕構架牆具剪力嵌版 R=3.2',en:'Light-frame walls with shear panels R=3.2'},
+ sys9:{zh:'部分韌性抗彎矩構架（RC）R=2.8',en:'Partially ductile moment frame (RC) R=2.8'},
+ sys_custom:{zh:'自訂 R（依表1-3查值）',en:'Custom R (per Table 1-3)'},
+ imp_label:{zh:'用途係數 I（2.8節）',en:'Importance factor I (Sec. 2.8)'},
+ imp15:{zh:'第一/二類 I=1.5',en:'Category 1/2 I=1.5'},imp125:{zh:'第三類 I=1.25',en:'Category 3 I=1.25'},imp10:{zh:'第四類 I=1.0',en:'Category 4 I=1.0'},
+ ay_label:{zh:'αy（2.9節）',en:'alpha_y (Sec. 2.9)'},
+ ay15:{zh:'RC極限強度 1.5',en:'RC ultimate strength 1.5'},ay12:{zh:'鋼容許應力 1.2',en:'Steel allowable stress 1.2'},ay10:{zh:'鋼/SRC極限設計 1.0',en:'Steel/SRC limit design 1.0'},
+ xi_label:{zh:'阻尼比 ξ %（表3-1）',en:'Damping ratio xi % (Table 3-1)'},
+ weight_label:{zh:'建築物全部靜載重 W（tf 或 kN）',en:'Total dead load W (tf or kN)'},
+ weight_title:{zh:'W：全部靜載重，單位與V一致',en:'W: total dead load, same units as V'},
+ floors_label:{zh:'樓層（每行：名稱,重量,高度m,層勁度,降伏層剪力；勁度/降伏供進階分析）',en:'Stories (per line: name,weight,height m,stiffness,yield shear; stiffness/yield for advanced analysis)'},
+ btn_calc:{zh:'計算',en:'Calculate'},btn_print:{zh:'列印 / 匯出 PDF 計算書',en:'Print / Export PDF report'},
+ basic_note:{zh:'鄰近活動斷層工址須另依表2-3-1～2-3-4依距離內插 SSD/S1D/SSM/S1M 後以自訂值輸入。臺北盆地微分區依表2-6(a)里別判定。靜力分析適用高度未達50m或未達15層之規則性建築物（2.1節）。',en:'Near-fault sites: interpolate SSD/S1D/SSM/S1M by distance per Tables 2-3-1 to 2-3-4 and enter as custom values. Taipei Basin micro-zone per Table 2-6(a) village. Static method applies to regular buildings under 50 m or 15 stories (Sec. 2.1).'},
+ v_label:{zh:'設計水平總橫力 V',en:'Design base shear V'},
+ chart_note:{zh:'藍：設計反應譜 SaD（475年）　紅：最大考量 SaM（2500年）　綠線：基本振動週期 T',en:'Blue: design spectrum SaD (475-yr)  Red: MCE spectrum SaM (2500-yr)  Green line: fundamental period T'},
+ steps_title:{zh:'計算過程（條號標註）',en:'Calculation steps (code references)'},
+ dist_title:{zh:'地震力豎向分配（2.11節）',en:'Vertical distribution of seismic force (Sec. 2.11)'},
+ th_floor:{zh:'樓層',en:'Story'},th_weight:{zh:'重量',en:'Weight'},th_height:{zh:'高度(m)',en:'Height (m)'},th_shear:{zh:'層剪力',en:'Story shear'},
+ adv_result_title:{zh:'進階分析結果',en:'Advanced analysis results'},
+ adv_placeholder:{zh:'多振態 / Pushover / SDOF 結果顯示於此（剪力建築模型，參考國外 MIT 套件作法）',en:'Modal / Pushover / SDOF results appear here (shear-building model, after overseas MIT packages)'},
+ q1a:{zh:'無凹角無不規則 1.05',en:'No re-entrant corner/irregularity 1.05'},q1b:{zh:'凹角<15% 1.0',en:'Re-entrant corner <15% 1.0'},q1c:{zh:'凹角≥15% 0.95',en:'Re-entrant corner >=15% 0.95'},
+ q2a:{zh:'牆中斷<1/3：1.0',en:'Wall discontinuity <1/3: 1.0'},q2b:{zh:'1/3–2/3：0.9',en:'1/3-2/3: 0.9'},q2c:{zh:'≥2/3：0.8',en:'>=2/3: 0.8'},
+ q3a:{zh:'無 1.0',en:'None 1.0'},q3b:{zh:'稍有 0.95',en:'Slight 0.95'},q3c:{zh:'嚴重 0.9',en:'Severe 0.9'},
+ q4a:{zh:'無明顯變形 1.0',en:'No obvious deformation 1.0'},q4b:{zh:'明顯變形 0.9',en:'Obvious deformation 0.9'},
+ q5a:{zh:'走廊外無柱 1.0',en:'No columns outside corridor 1.0'},q5b:{zh:'單走廊廊外有柱/中間走廊 1.1',en:'Single corridor with outer columns / central corridor 1.1'},q5c:{zh:'雙走廊廊外有柱 1.2',en:'Double corridor with outer columns 1.2'},
+ q6a:{zh:'短柱<50%：1.0',en:'Short columns <50%: 1.0'},q6b:{zh:'短柱≥50%：0.9',en:'Short columns >=50%: 0.9'},
+ e_title:{zh:'基本耐震性能，依初評表由柱/牆斷面積計算或直接輸入',en:'Basic seismic performance; from column/wall areas per preliminary table or direct input'},
+ cap_title:{zh:'容量譜法求得之耐震容量地表加速度',en:'Seismic capacity PGA from capacity-spectrum method'},
+ code_ph:{zh:'關鍵字，如：反應譜 / base shear / CDR / 短柱',en:'Keyword, e.g. response spectrum / base shear / CDR / short column'},
 };
+function T(k){return I18N[k]?I18N[k][LANG]:k}
 function setLang(l){LANG=l;localStorage.setItem('tsd_lang',l);
  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[k])el.textContent=I18N[k][l]});
- document.documentElement.lang=l==='en'?'en':'zh-Hant';}
+ document.querySelectorAll('[data-i18n-ph]').forEach(el=>{const k=el.dataset.i18nPh;if(I18N[k])el.placeholder=I18N[k][l]});
+ document.querySelectorAll('[data-i18n-title]').forEach(el=>{const k=el.dataset.i18nTitle;if(I18N[k])el.title=I18N[k][l]});
+ document.title=I18N.title[l];
+ document.documentElement.lang=l==='en'?'en':'zh-Hant';
+ if(zones.length){const cv=document.getElementById('city').value, zv=document.getElementById('zone').value;
+  buildCities(cv); fillDistricts(); if([...document.getElementById('zone').options].some(o=>o.value===zv))document.getElementById('zone').value=zv; applyZone();}
+ if(document.getElementById('v').textContent!=='—')calc();
+ if(document.getElementById('sc_prelim_out').innerHTML)schoolPrelim();
+ if(document.getElementById('sc_detail_out').innerHTML)schoolDetail();
+ if(document.getElementById('code_out').innerHTML)codeSearch();
+ if(window._advKind==='modal')modal(); else if(window._advKind==='pushover')pushover(); else if(window._advKind==='sdof')sdof();}
 function showTab(t){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+t));
  document.querySelectorAll('nav.tabs button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));}
 function loadExample(){showTab('basic');
@@ -220,21 +287,23 @@ function loadExample(){showTab('basic');
  document.getElementById('sc_e').value=120;schoolPrelim();schoolDetail();}
 async function schoolPrelim(){const body={e:+$('sc_e').value,q1:+$('sc_q1').value,q2:+$('sc_q2').value,q3:+$('sc_q3').value,q4:+$('sc_q4').value,q5:+$('sc_q5').value,q6:+$('sc_q6').value};
  const o=await postAdv('/api/school/prelim',body);
- $('sc_prelim_out').innerHTML=o.error?o.error:
-  `<p>Q=${o.q.toFixed(3)}　<b>Is=${o.is.toFixed(1)}</b>　<span class="badge">${o.level}</span></p><p>${o.advice}</p><p class="note">${o.thresholds}</p>`;}
+ const en=LANG==='en';
+ $('sc_prelim_out').innerHTML=o.error?(en?(o.error_en||o.error):o.error):
+  `<p>Q=${o.q.toFixed(3)} <b>Is=${o.is.toFixed(1)}</b> <span class="badge">${en?(o.level_en||o.level):o.level}</span></p><p>${en?(o.advice_en||o.advice):o.advice}</p><p class="note">${en?(o.thresholds_en||o.thresholds):o.thresholds}</p><p class="note">${en?(o.note_en||''):o.note}</p>`;}
 async function schoolDetail(){const body={capacity_pga_g:+$('sc_cap').value,demand_pga_g:+$('sc_dem').value,importance:+$('sc_imp').value,
   floor_areas_m2:$('sc_areas').value.split(',').map(x=>+x).filter(x=>x>0),unit_cost_ntd_m2:+$('sc_unit').value};
  const o=await postAdv('/api/school/detail',body);
- if(o.error){$('sc_detail_out').textContent=o.error;return}
- $('sc_detail_out').innerHTML=`<p><b>CDR=${o.cdr.toFixed(3)}</b>　<span class="badge">${o.level}</span></p><p>${o.advice}（${o.target}）</p>
+ if(o.error){$('sc_detail_out').textContent=LANG==='en'?(o.error_en||o.error):o.error;return}
+ const en=LANG==='en';
+ $('sc_detail_out').innerHTML=`<p><b>CDR=${o.cdr.toFixed(3)}</b> <span class="badge">${en?(o.level_en||o.level):o.level}</span></p><p>${en?(o.advice_en||o.advice):o.advice} (${en?(o.target_en||o.target):o.target})</p>
  <p>${LANG==='en'?'Tests':'材料試驗'}：${LANG==='en'?'cores':'鑽心'} ${o.tests_total.cores}、${LANG==='en'?'chloride':'氯離子'} ${o.tests_total.chloride}、${LANG==='en'?'carbonation':'中性化'} ${o.tests_total.carbonation}</p>
  <p>${LANG==='en'?'Cost estimate':'經費概估'}：${o.cost_estimate.area_m2} m² × ${o.cost_estimate.unit_cost_ntd_m2} = <b>NT$ ${o.cost_estimate.total_ntd.toLocaleString()}</b></p>
  <table><tr><th>${LANG==='en'?'Method':'工法'}</th><th>${LANG==='en'?'Applicable':'適用'}</th><th>${LANG==='en'?'Limits':'限制'}</th></tr>
- ${o.methods.map(m=>`<tr><td>${LANG==='en'?m.en:m.method}</td><td style="text-align:left">${m['適用']}</td><td style="text-align:left">${m['限制']}</td></tr>`).join('')}</table>`;}
+ ${o.methods.map(m=>`<tr><td>${LANG==='en'?m.en:m.method}</td><td style="text-align:left">${LANG==='en'?(m.applicable_en||m['適用']):m['適用']}</td><td style="text-align:left">${LANG==='en'?(m.limits_en||m['限制']):m['限制']}</td></tr>`).join('')}</table><p class="note">${LANG==='en'?(o.cost_estimate.basis_en||''):o.cost_estimate.basis}</p><p class="note">${LANG==='en'?(o.note_en||''):o.note}</p>`;}
 async function codeSearch(){const q=$('code_q').value.trim();
  const o=await(await fetch('/api/code-search?q='+encodeURIComponent(q))).json();
  $('code_out').innerHTML=`<p class="note">${o.count} / ${o.total}</p>`+o.results.map(r=>
-  `<div class="codeitem"><b>${r.id} ${LANG==='en'?r.title_en:r.title_zh}</b> <span class="note">${r.ref}</span><br>${LANG==='en'?r.summary_en:r.summary_zh}</div>`).join('');}
+  `<div class="codeitem"><b>${r.id} ${LANG==='en'?r.title_en:r.title_zh}</b> <span class="note">${LANG==='en'?(r.ref_en||r.ref):r.ref}</span><br>${LANG==='en'?r.summary_en:r.summary_zh}</div>`).join('');}
 document.getElementById('code_q').addEventListener('keydown',e=>{if(e.key==='Enter')codeSearch()});
 setLang(LANG);
 
