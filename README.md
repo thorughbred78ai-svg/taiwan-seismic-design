@@ -1,3 +1,17 @@
+# Taiwan Seismic Design — Preliminary checks and school evaluation
+
+> **Pain point:** Seismic preliminary design needs Taiwan-specific spectra. This covers seismic force, response spectra, school-building evaluation and 17 regulation categories.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-seismic-design && cd taiwan-seismic-design && cargo run --release → http://127.0.0.1:8898`
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣耐震設計與校舍評估平台（taiwan-seismic-design）
 
 **Taiwan Seismic Design & School Building Evaluation Platform**
