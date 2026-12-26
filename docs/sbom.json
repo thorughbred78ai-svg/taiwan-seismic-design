@@ -1,0 +1,338 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-12-26T00:00:00Z",
+  "component": {
+   "type": "application",
+   "name": "taiwan-seismic-design"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "atomic-waker",
+   "version": "1.1.2",
+   "purl": "pkg:cargo/atomic-waker@1.1.2"
+  },
+  {
+   "type": "library",
+   "name": "axum",
+   "version": "0.8.9",
+   "purl": "pkg:cargo/axum@0.8.9"
+  },
+  {
+   "type": "library",
+   "name": "axum-core",
+   "version": "0.5.6",
+   "purl": "pkg:cargo/axum-core@0.5.6"
+  },
+  {
+   "type": "library",
+   "name": "bytes",
+   "version": "1.12.2",
+   "purl": "pkg:cargo/bytes@1.12.2"
+  },
+  {
+   "type": "library",
+   "name": "errno",
+   "version": "0.3.15",
+   "purl": "pkg:cargo/errno@0.3.15"
+  },
+  {
+   "type": "library",
+   "name": "form_urlencoded",
+   "version": "1.2.3",
+   "purl": "pkg:cargo/form_urlencoded@1.2.3"
+  },
+  {
+   "type": "library",
+   "name": "futures-core",
+   "version": "0.3.34",
+   "purl": "pkg:cargo/futures-core@0.3.34"
+  },
+  {
+   "type": "library",
+   "name": "futures-task",
+   "version": "0.3.34",
+   "purl": "pkg:cargo/futures-task@0.3.34"
+  },
+  {
+   "type": "library",
+   "name": "futures-util",
+   "version": "0.3.34",
+   "purl": "pkg:cargo/futures-util@0.3.34"
+  },
+  {
+   "type": "library",
+   "name": "http",
+   "version": "1.6.0",
+   "purl": "pkg:cargo/http@1.6.0"
+  },
+  {
+   "type": "library",
+   "name": "http-body",
+   "version": "1.1.0",
+   "purl": "pkg:cargo/http-body@1.1.0"
+  },
+  {
+   "type": "library",
+   "name": "http-body-util",
+   "version": "0.1.5",
+   "purl": "pkg:cargo/http-body-util@0.1.5"
+  },
+  {
+   "type": "library",
+   "name": "httparse",
+   "version": "1.10.1",
+   "purl": "pkg:cargo/httparse@1.10.1"
+  },
+  {
+   "type": "library",
+   "name": "httpdate",
+   "version": "1.0.4",
+   "purl": "pkg:cargo/httpdate@1.0.4"
+  },
+  {
+   "type": "library",
+   "name": "hyper",
+   "version": "1.13.1",
+   "purl": "pkg:cargo/hyper@1.13.1"
+  },
+  {
+   "type": "library",
+   "name": "hyper-util",
+   "version": "0.1.22",
+   "purl": "pkg:cargo/hyper-util@0.1.22"
+  },
+  {
+   "type": "library",
+   "name": "itoa",
+   "version": "1.0.19",
+   "purl": "pkg:cargo/itoa@1.0.19"
+  },
+  {
+   "type": "library",
+   "name": "libc",
+   "version": "0.2.192",
+   "purl": "pkg:cargo/libc@0.2.192"
+  },
+  {
+   "type": "library",
+   "name": "log",
+   "version": "0.4.35",
+   "purl": "pkg:cargo/log@0.4.35"
+  },
+  {
+   "type": "library",
+   "name": "matchit",
+   "version": "0.8.4",
+   "purl": "pkg:cargo/matchit@0.8.4"
+  },
+  {
+   "type": "library",
+   "name": "memchr",
+   "version": "2.8.4",
+   "purl": "pkg:cargo/memchr@2.8.4"
+  },
+  {
+   "type": "library",
+   "name": "mime",
+   "version": "0.3.18",
+   "purl": "pkg:cargo/mime@0.3.18"
+  },
+  {
+   "type": "library",
+   "name": "mio",
+   "version": "1.2.6",
+   "purl": "pkg:cargo/mio@1.2.6"
+  },
+  {
+   "type": "library",
+   "name": "percent-encoding",
+   "version": "2.3.2",
+   "purl": "pkg:cargo/percent-encoding@2.3.2"
+  },
+  {
+   "type": "library",
+   "name": "pin-project-lite",
+   "version": "0.2.19",
+   "purl": "pkg:cargo/pin-project-lite@0.2.19"
+  },
+  {
+   "type": "library",
+   "name": "proc-macro2",
+   "version": "1.0.107",
+   "purl": "pkg:cargo/proc-macro2@1.0.107"
+  },
+  {
+   "type": "library",
+   "name": "quote",
+   "version": "1.0.47",
+   "purl": "pkg:cargo/quote@1.0.47"
+  },
+  {
+   "type": "library",
+   "name": "ryu",
+   "version": "1.0.23",
+   "purl": "pkg:cargo/ryu@1.0.23"
+  },
+  {
+   "type": "library",
+   "name": "serde",
+   "version": "1.0.230",
+   "purl": "pkg:cargo/serde@1.0.230"
+  },
+  {
+   "type": "library",
+   "name": "serde_core",
+   "version": "1.0.230",
+   "purl": "pkg:cargo/serde_core@1.0.230"
+  },
+  {
+   "type": "library",
+   "name": "serde_derive",
+   "version": "1.0.230",
+   "purl": "pkg:cargo/serde_derive@1.0.230"
+  },
+  {
+   "type": "library",
+   "name": "serde_json",
+   "version": "1.0.157",
+   "purl": "pkg:cargo/serde_json@1.0.157"
+  },
+  {
+   "type": "library",
+   "name": "serde_path_to_error",
+   "version": "0.1.20",
+   "purl": "pkg:cargo/serde_path_to_error@0.1.20"
+  },
+  {
+   "type": "library",
+   "name": "serde_urlencoded",
+   "version": "0.7.1",
+   "purl": "pkg:cargo/serde_urlencoded@0.7.1"
+  },
+  {
+   "type": "library",
+   "name": "signal-hook-registry",
+   "version": "1.4.9",
+   "purl": "pkg:cargo/signal-hook-registry@1.4.9"
+  },
+  {
+   "type": "library",
+   "name": "slab",
+   "version": "0.4.12",
+   "purl": "pkg:cargo/slab@0.4.12"
+  },
+  {
+   "type": "library",
+   "name": "smallvec",
+   "version": "1.16.7",
+   "purl": "pkg:cargo/smallvec@1.16.7"
+  },
+  {
+   "type": "library",
+   "name": "socket2",
+   "version": "0.6.7",
+   "purl": "pkg:cargo/socket2@0.6.7"
+  },
+  {
+   "type": "library",
+   "name": "syn",
+   "version": "3.0.10",
+   "purl": "pkg:cargo/syn@3.0.10"
+  },
+  {
+   "type": "library",
+   "name": "sync_wrapper",
+   "version": "1.0.3",
+   "purl": "pkg:cargo/sync_wrapper@1.0.3"
+  },
+  {
+   "type": "library",
+   "name": "taiwan-seismic-design",
+   "version": "0.1.0",
+   "purl": "pkg:cargo/taiwan-seismic-design@0.1.0"
+  },
+  {
+   "type": "library",
+   "name": "tokio",
+   "version": "1.55.0",
+   "purl": "pkg:cargo/tokio@1.55.0"
+  },
+  {
+   "type": "library",
+   "name": "tokio-macros",
+   "version": "2.7.2",
+   "purl": "pkg:cargo/tokio-macros@2.7.2"
+  },
+  {
+   "type": "library",
+   "name": "tower",
+   "version": "0.5.3",
+   "purl": "pkg:cargo/tower@0.5.3"
+  },
+  {
+   "type": "library",
+   "name": "tower-layer",
+   "version": "0.3.3",
+   "purl": "pkg:cargo/tower-layer@0.3.3"
+  },
+  {
+   "type": "library",
+   "name": "tower-service",
+   "version": "0.3.3",
+   "purl": "pkg:cargo/tower-service@0.3.3"
+  },
+  {
+   "type": "library",
+   "name": "tracing",
+   "version": "0.1.45",
+   "purl": "pkg:cargo/tracing@0.1.45"
+  },
+  {
+   "type": "library",
+   "name": "tracing-core",
+   "version": "0.1.37",
+   "purl": "pkg:cargo/tracing-core@0.1.37"
+  },
+  {
+   "type": "library",
+   "name": "unicode-ident",
+   "version": "1.0.27",
+   "purl": "pkg:cargo/unicode-ident@1.0.27"
+  },
+  {
+   "type": "library",
+   "name": "wasi",
+   "version": "0.11.1+wasi-snapshot-preview1",
+   "purl": "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1"
+  },
+  {
+   "type": "library",
+   "name": "windows-link",
+   "version": "0.2.1",
+   "purl": "pkg:cargo/windows-link@0.2.1"
+  },
+  {
+   "type": "library",
+   "name": "windows-link",
+   "version": "0.101.0",
+   "purl": "pkg:cargo/windows-link@0.101.0"
+  },
+  {
+   "type": "library",
+   "name": "windows-sys",
+   "version": "0.61.2",
+   "purl": "pkg:cargo/windows-sys@0.61.2"
+  },
+  {
+   "type": "library",
+   "name": "zmij",
+   "version": "1.0.23",
+   "purl": "pkg:cargo/zmij@1.0.23"
+  }
+ ]
+}
