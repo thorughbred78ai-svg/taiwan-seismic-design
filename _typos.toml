@@ -1,0 +1,16 @@
+[files]
+extend-exclude = [
+  "docs/sbom.json",
+  "Cargo.lock",
+  "package-lock.json",
+  "*.min.js",
+  "target/",
+  "data/*.json",
+  "*.geojson",
+  "*.bak-*",
+]
+
+[default.extend-words]
+aci = "aci"
+dbe = "dbe"
+gam = "gam"
