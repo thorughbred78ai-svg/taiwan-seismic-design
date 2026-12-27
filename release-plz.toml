@@ -1,0 +1,21 @@
+# release-plz: changelog + git tag + GitHub release only.
+# publish = false / git_only = true: never publishes to crates.io;
+# versions are tracked from git tags (v{{version}}).
+# release_always = false: tagging/releasing happens only when the
+# release PR opened by release-plz is merged.
+[workspace]
+changelog_update = true
+git_release_enable = true
+git_tag_enable = true
+git_only = true
+publish = false
+release_always = false
+semver_check = false
+
+[[package]]
+name = "taiwan-seismic-design"
+changelog_update = true
+git_release_enable = true
+git_tag_enable = true
+git_only = true
+publish = false
