@@ -17,7 +17,7 @@ fn spawn_idle() {
 async fn listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
     let fds: i32 = std::env::var("LISTEN_FDS").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     if fds >= 1 { use std::os::unix::io::FromRawFd; let s = unsafe { std::net::TcpListener::from_raw_fd(3) }; s.set_nonblocking(true)?; return tokio::net::TcpListener::from_std(s); }
-    tokio::net::TcpListener::bind(addr).await
+    tokio::net::TcpListener::bind(&addr).await
 }
 
 // ---- 規範計算（建築物耐震設計規範及解說，111年修正/113年部分修正）----
@@ -766,8 +766,12 @@ async fn main() {
         .route("/api/code-search", get(api_code_search))
         .layer(middleware::from_fn(track));
     spawn_idle();
-    let l = listener("127.0.0.1:8898").await.expect("bind 8898");
-    axum::serve(l, app).await.expect("serve");
+    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{}", std::env::var("PORT").ok().and_then(|v| v.parse::<u16>().ok()).unwrap_or(8898)));
+    let l = match listener(&addr).await {
+        Ok(v) => v,
+        Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
+    };
+    if let Err(e) = axum::serve(l, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
 }
 
 #[cfg(test)]
