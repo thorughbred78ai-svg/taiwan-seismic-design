@@ -5,7 +5,12 @@ edition = "2021"
 description = "台灣耐震設計與校舍評估平台 Taiwan Seismic Design & School Building Evaluation Platform：Rust axum 單一服務"
 license = "MIT"
 
+[features]
+default = ["mimalloc"]
+mimalloc = ["service-core/mimalloc"]
+
 [dependencies]
+service-core = { git = "https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git", tag = "v0.1.0", features = ["runtime"] }
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }

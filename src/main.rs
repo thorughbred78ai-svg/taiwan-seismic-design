@@ -1,24 +1,11 @@
-use axum::{extract::Request, http::StatusCode, middleware::{self, Next}, response::{Html, IntoResponse, Json}, routing::{get, post}, Router};
+#[cfg(feature = "mimalloc")]
+service_core::define_global_allocator!();
+
+use axum::{http::StatusCode, response::{Html, IntoResponse, Json}, routing::{get, post}, Router};
 use serde::{Deserialize, Serialize};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 const INDEX: &str = include_str!("index.html");
 const ZONES: &str = include_str!("../data/zones.json");
-static LAST: AtomicU64 = AtomicU64::new(0);
-fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
-async fn track(req: Request, next: Next) -> axum::response::Response { LAST.store(now(), Ordering::Relaxed); next.run(req).await }
-fn spawn_idle() {
-    LAST.store(now(), Ordering::Relaxed);
-    let t: u64 = std::env::var("IDLE_TIMEOUT_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(600);
-    if t == 0 { return; }
-    tokio::spawn(async move { loop { tokio::time::sleep(std::time::Duration::from_secs(5)).await;
-        if now().saturating_sub(LAST.load(Ordering::Relaxed)) >= t { std::process::exit(0); } } });
-}
-async fn listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
-    let fds: i32 = std::env::var("LISTEN_FDS").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
-    if fds >= 1 { use std::os::unix::io::FromRawFd; let s = unsafe { std::net::TcpListener::from_raw_fd(3) }; s.set_nonblocking(true)?; return tokio::net::TcpListener::from_std(s); }
-    tokio::net::TcpListener::bind(&addr).await
-}
 
 // ---- 規範計算（建築物耐震設計規範及解說，111年修正/113年部分修正）----
 fn interp(x: f64, xs: &[f64], ys: &[f64]) -> f64 {
@@ -764,14 +751,18 @@ async fn main() {
         .route("/api/school/prelim", post(api_school_prelim))
         .route("/api/school/detail", post(api_school_detail))
         .route("/api/code-search", get(api_code_search))
-        .layer(middleware::from_fn(track));
-    spawn_idle();
-    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{}", std::env::var("PORT").ok().and_then(|v| v.parse::<u16>().ok()).unwrap_or(8898)));
-    let l = match listener(&addr).await {
+        ;
+    let addr = service_core::bind_from_env(8898);
+    let l = match service_core::runtime::make_listener(&addr).await {
         Ok(v) => v,
         Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
     };
-    if let Err(e) = axum::serve(l, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
+    let activity = std::sync::Arc::new(service_core::Activity::new());
+    let idle_secs = service_core::idle_secs_from_env();
+    let app = service_core::runtime::with_activity_tracking(app, activity.clone());
+    if let Err(e) = axum::serve(l, app)
+        .with_graceful_shutdown(service_core::runtime::shutdown_signal(activity, idle_secs))
+        .await { eprintln!("error: server failed: {e }"); std::process::exit(1); }
 }
 
 #[cfg(test)]
