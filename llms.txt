@@ -1,0 +1,10 @@
+# Taiwan Seismic Design — Preliminary checks and school evaluation
+
+> Public MIT project by HHHuang. Bilingual zh-TW/English.
+
+## Docs
+- README.md — overview, usage, limitations
+- ARCHITECTURE.md — architecture for maintainers and AI agents
+- AGENTS.md — agent continuation rules
+- SKILL.md / API docs / MCP docs — if present in this repo
+- SECURITY.md, PRIVACY.md, BUILD.md — trust and build notes if present
