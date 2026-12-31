@@ -49,6 +49,32 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
 </style>
+
+<style>/* hh-dark-fix-v2: dark-mode contrast fix. Covers data-theme=dark, .fp-dark, .dark toggles.
+   Additive override only; light mode and layout/operation unchanged. Map tiles/canvas/images untouched. */
+:is(html[data-theme="dark"],html.fp-dark,html.dark){color-scheme:dark;--bg:#0d1117;--canvas:#0d1117;--surface:#161b22;--surface2:#1c2128;--subtle:#161b22;--text:#e6edf3;--fg:#e6edf3;--muted:#9aa7b4;--border:#30363d;--accent:#58a6ff;--accent-bg:#0c2d6b;--c:#161b22;--t:#e6edf3;--m:#9aa7b4;--ln:#30363d;--sf:#161b22;--tx:#e6edf3;--mu:#9aa7b4;--bd:#30363d;--card:#161b22;--panel:#161b22;--background:#0d1117;--foreground:#e6edf3;--primary-bg:#0c2d6b}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) body{background:#0d1117!important;color:#e6edf3!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(main,header,footer,nav,aside,article,section,form,fieldset,dialog,details){background-color:#0d1117!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is([class*="card"],[class*="panel"],[class*="box"],[class*="container"],[class*="content"],[class*="wrap"],[class*="toolbar"],[class*="sidebar"],[class*="modal"],[class*="dialog"],[class*="sheet"],[class*="drawer"],[class*="menu"],[class*="dropdown"],[class*="popover"],[class*="banner"],[class*="topbar"],[class*="header"],[class*="footer"],[class*="stat"],[class*="kpi"],[class*="item"],[class*="note"],[class*="chat"],[class*="legend"],[class*="tabs"],[class*="search"],[class*="filter"],[class*="result"],[class*="list"],[class*="grid"],[class*="tile"],[class*="widget"],[class*="section"],[class*="block"],[class*="group"],[class*="row"],[class*="col"],[id*="side"],[id*="main"],[id*="app"],[id*="content"],[id*="container"],[id*="sidebar"],[id*="toolbar"]){background-color:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(h1,h2,h3,h4,h5,h6,p,li,label,td,th,dt,dd,figcaption,summary,legend){color:#e6edf3!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(small,.muted,.sub,.hint,.desc,.meta,.caption){color:#9aa7b4!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) a{color:#58a6ff}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(button,select,input,textarea){background-color:#1c2128!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(button:hover,select:hover){border-color:#58a6ff!important;color:#58a6ff!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(input,textarea)::placeholder{color:#9aa7b4!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) table{background-color:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(th,td){background-color:#161b22!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) tbody tr:nth-child(even) td{background-color:#1c2128!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(pre,code){background-color:#1c2128!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(.warn,.warning,.banner,.alert,.note-box,.privacy-alert,[class*="warn"],[class*="alert"]){background-color:#2a2110!important;color:#f0d48a!important;border-color:#6e5a1e!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(.leaflet-bar a,.leaflet-control,.maplibregl-ctrl-group button,.maplibregl-popup-content){background-color:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) .maplibregl-popup-tip{border-top-color:#161b22!important;border-bottom-color:#161b22!important}
+:is(html[data-theme="dark"],html.fp-dark,html.dark) hr{border-color:#30363d!important}
+</style>
+
+<style>/* hh-dark-fix-v2b: inline pale backgrounds in dark mode (print template / svg charts / iframes excluded) */
+:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(div,span,section,aside,header,footer,nav,main,article):not(#printTemplate)[style*="background:#fff"],:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(div,span,section,aside,header,footer,nav,main,article):not(#printTemplate)[style*="background: #fff"],:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(div,span,section,aside,header,footer,nav,main,article)[style*="background:white"],:is(html[data-theme="dark"],html.fp-dark,html.dark) :is(div,section,aside,main,article)[style*="background:#f"]{background-color:#161b22!important;color:#e6edf3!important;border-color:#30363d!important}
+</style>
 </head><body>
 <header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p data-i18n="subtitle">耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p><button id="themeToggle" type="button" aria-label="日間／夜間切換 Theme toggle">夜間 / Dark</button></header>
 <nav class="tabs">
