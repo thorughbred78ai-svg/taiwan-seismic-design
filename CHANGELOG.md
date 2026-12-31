@@ -4,6 +4,8 @@ All notable changes to taiwan-seismic-design are documented here.
 Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
+
+- Homepage entry card for recently added API features (synthetic editable example, bilingual, cannot_judge labelled).
 - IDA lognormal fragility endpoint from caller-supplied collapse intensities (cannot_judge when insufficient).
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).
 

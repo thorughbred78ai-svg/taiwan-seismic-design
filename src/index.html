@@ -77,6 +77,29 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 </style>
 </head><body>
 <header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p data-i18n="subtitle">耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p><button id="themeToggle" type="button" aria-label="日間／夜間切換 Theme toggle">夜間 / Dark</button></header>
+<!-- hh-homepage-entry-v1: homepage entry for recently added API features; synthetic example, editable; cannot_judge is never safe. -->
+<section id="hh-homepage-entry" class="card" style="margin:16px;padding:14px;border:1px solid var(--border,#8884);border-radius:12px;background:var(--surface,transparent);color:var(--text,inherit)" aria-label="New feature entry">
+<h2>新增功能入口 / New feature entry</h2>
+<p>範例為合成示範資料，可修改後執行；請勿輸入機密／個資。cannot_judge 不代表安全，結果須專家／人工最終判斷。Examples are synthetic and editable; do not enter confidential or personal data. cannot_judge is never safe; expert/human final judgment required.</p>
+<div style="margin-top:12px"><h3>IDA 脆弱度曲線 / IDA fragility</h3><p>以使用者提供 IDA 倒塌強度擬合 lognormal 曲線；不執行結構模擬、非合格判定，須技師最終判斷。Lognormal fit to caller-supplied IDA collapse intensities; no simulation or compliance judgment.</p>
+<label>輸入 JSON / Input JSON<textarea id="hhEntryInput0" rows="6" style="width:100%;box-sizing:border-box">{
+ &quot;collapse_intensities_g&quot;: [
+  0.4,
+  0.5,
+  0.6,
+  0.8
+ ],
+ &quot;intensities_g&quot;: [
+  0.3,
+  0.55,
+  0.8
+ ]
+}</textarea></label>
+<p><button type="button" data-hh-entry="0" data-endpoint="/api/fragility/ida">執行 / Run</button> <code>POST /api/fragility/ida</code></p>
+<pre id="hhEntryOut0" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
+<script>(function(){document.querySelectorAll('[data-hh-entry]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-hh-entry'),out=document.getElementById('hhEntryOut'+i),body;try{body=JSON.parse(document.getElementById('hhEntryInput'+i).value);}catch(e){out.textContent='cannot_judge: JSON 格式錯誤 / invalid JSON';return;}out.textContent='執行中 / Running…';fetch(b.getAttribute('data-endpoint'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});}).catch(function(){out.textContent='cannot_judge: 無法連線 / request failed';});});});})();</script>
+</section>
+
 <nav class="tabs">
 <button data-tab="basic" class="on" onclick="showTab('basic')" data-i18n="tab_basic">基本設計</button>
 <button data-tab="advanced" onclick="showTab('advanced')" data-i18n="tab_adv">進階分析</button>
