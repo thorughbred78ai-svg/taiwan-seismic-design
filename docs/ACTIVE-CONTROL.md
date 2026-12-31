@@ -24,3 +24,7 @@ API：`GET /api/active-control/info`、`POST /api/active-control/simulate`（首
 - 線性剪力建築簡化模型；合成地震動非實測紀錄、非台灣耐震規範設計地震，**規範符合性 cannot_judge**，不代表安全或合格。
 - **僅模擬，無硬體輸出**：不得以本服務直接控制真實致動器。實機應用須硬體在環（HIL）測試、感測器/通訊延遲與失效模式驗證、備援電源與被動後備設計，並經執照結構技師簽證。
 - 缺輸入或參數不合法回 422 `cannot_judge`；延遲過大或增益不當可能使控制惡化，結果會警告而非掩蓋。
+
+## 外部 Benchmark 驗證 / External benchmark
+
+Spencer et al. (1998) AMD、Ohtori et al. (2004) 20 層與 SDOF 解析解比對見 [BENCHMARK-ACTIVE-CONTROL.md](BENCHMARK-ACTIVE-CONTROL.md)；正式 J 指標 cannot_judge，預設 LQR 增益可能飽和並惡化反應，須調參。
