@@ -8,6 +8,7 @@ mod ai_feature;
 mod fragility;
 mod opensees;
 mod tw_damage;
+mod active_control;
 mod ai_status;
 const INDEX: &str = include_str!("index.html");
 const ZONES: &str = include_str!("../data/zones.json");
@@ -803,6 +804,8 @@ async fn main() {
         .route("/api/opensees/import", post(opensees::api_import))
         .route("/api/tw-damage/model", get(tw_damage::api_model))
         .route("/api/tw-damage/assess", post(tw_damage::api_assess))
+        .route("/api/active-control/info", get(active_control::api_info))
+        .route("/api/active-control/simulate", post(active_control::api_simulate))
         .route("/api/school/prelim", post(api_school_prelim))
         .route("/api/school/detail", post(api_school_detail))
         .route("/api/code-search", get(api_code_search))

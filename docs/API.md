@@ -72,4 +72,5 @@ curl -X POST http://127.0.0.1:8898/api/sdof -H 'content-type: application/json' 
 
 - OpenSees 非 MIT 授權且未打包於本專案；僅外部引擎引用（腳本產生/結果匯入），詳見 [OPENSEES.md](OPENSEES.md)。 OpenSees is not MIT-licensed and not bundled; external-engine reference only, see OPENSEES.md.
 
+- 台灣主動控制耐震 MIT 模型：`POST /api/active-control/simulate`（preset 或 stories[]、actuator amd|active_brace|active_tendon、control_law lqr|velocity_feedback|none、max_force_kn、delay_ms、power_loss_at_s、site、pga_g 或自備 ground_accel_ms2；缺輸入 422 cannot_judge）、`GET /api/active-control/info`。原創模擬、僅模擬不控制真實致動器，規範符合性 cannot_judge，詳見 [ACTIVE-CONTROL.md](ACTIVE-CONTROL.md)。
 - 台灣震損速評 MIT 模型：`POST /api/tw-damage/assess`（component/crack_width_mm/spalling_pct/rebar_exposed/residual_drift_pct/tilt_deg/built_year/stories/soft_story/short_column/pga_g；缺關鍵觀測 422 cannot_judge）、`GET /api/tw-damage/model`（MIT 權重與合成指標）。原創合成資料訓練，未使用國震中心/台大資料或照片；非紅黃單判定，須技師最終判斷，詳見 [MODEL-CARD.md](MODEL-CARD.md)。

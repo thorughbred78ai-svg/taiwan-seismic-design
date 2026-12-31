@@ -240,6 +240,8 @@ OpenSees is not MIT-licensed and is not bundled, copied, or redistributed here; 
 
 ## 台灣震損速評 MIT 模型 / Taiwan seismic damage MIT model
 
+原創 `tw-active-control-mit` v0.1.0（MIT）：台灣建物原型（RC 學校/住宅、醫院、鋼構辦公）主動控制耐震**模擬**——AMD 主動質量阻尼器/主動斜撐/主動鋼腱、LQR 與速度回饋、致動器延遲/力飽和/AMD 行程限制/斷電被動後備、台北盆地/西部平原/東部岩盤合成場址地震動，輸出受控前後層間位移角/屋頂位移/樓層加速度/控制力與減震率。未使用國震中心/台大資料或權重，未打包 OpenSees；僅模擬、不控制真實致動器，非台灣耐震規範設計，規範符合性 `cannot_judge`，須技師最終判斷。API `POST /api/active-control/simulate`、`GET /api/active-control/info`，詳見 [docs/ACTIVE-CONTROL.md](docs/ACTIVE-CONTROL.md)。
+
 原創 `tw-seismic-damage-mit` v0.1.0（MIT）：以台灣建物原型（RC 構架/磚牆/軟弱層/短柱/2000 年前老屋）之**原創合成資料**訓練多類別邏輯迴歸，由結構化構件觀測（裂縫/剝落/鋼筋外露/殘餘位移/傾斜等）輸出輕微/注意/危險機率。未使用國震中心/台大資料、照片、程式或權重；合成 holdout 指標非真實世界驗證，非紅黃單判定，缺觀測 `cannot_judge` 不代表安全，須技師最終判斷。訓練腳本 `model/train_tw_damage.py`、權重 `model/tw-damage-model.json`、模型卡 [docs/MODEL-CARD.md](docs/MODEL-CARD.md)，API `POST /api/tw-damage/assess`、`GET /api/tw-damage/model`。
 
 Original MIT model trained only on synthetic Taiwan-archetype data; no NCREE/NTU data, photos, code or weights. Synthetic metrics are not real-world validation; not a red/yellow-tag determination.

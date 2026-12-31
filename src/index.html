@@ -121,6 +121,18 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 }</textarea></label>
 <p><button type="button" data-hh-entry="2" data-endpoint="/api/tw-damage/assess">執行 / Run</button> <code>POST /api/tw-damage/assess</code></p>
 <pre id="hhEntryOut2" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
+<div style="margin-top:12px"><h3>台灣主動控制耐震 MIT 模型 / Taiwan active seismic control MIT model</h3><p>原創模擬（AMD/主動斜撐/主動鋼腱、LQR/速度回饋、延遲/飽和/斷電被動後備、台灣建物原型與場址合成地震動）；僅模擬、不控制真實致動器，非規範設計，規範符合性 cannot_judge 不代表安全，須技師最終判斷。Original simulation only; never drives real actuators; code compliance is cannot_judge. <a href="/api/active-control/info">模型說明 / Model info</a></p>
+<label>輸入 JSON / Input JSON<textarea id="hhEntryInput3" rows="6" style="width:100%;box-sizing:border-box">{
+ &quot;preset&quot;: &quot;rc_residential_7f&quot;,
+ &quot;actuator&quot;: &quot;amd&quot;,
+ &quot;control_law&quot;: &quot;lqr&quot;,
+ &quot;max_force_kn&quot;: 500,
+ &quot;delay_ms&quot;: 30,
+ &quot;site&quot;: &quot;taipei_basin&quot;,
+ &quot;pga_g&quot;: 0.33
+}</textarea></label>
+<p><button type="button" data-hh-entry="3" data-endpoint="/api/active-control/simulate">執行 / Run</button> <code>POST /api/active-control/simulate</code></p>
+<pre id="hhEntryOut3" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
 <script>(function(){document.querySelectorAll('[data-hh-entry]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-hh-entry'),out=document.getElementById('hhEntryOut'+i),body;try{body=JSON.parse(document.getElementById('hhEntryInput'+i).value);}catch(e){out.textContent='cannot_judge: JSON 格式錯誤 / invalid JSON';return;}out.textContent='執行中 / Running…';fetch(b.getAttribute('data-endpoint'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});}).catch(function(){out.textContent='cannot_judge: 無法連線 / request failed';});});});})();</script>
 </section>
 

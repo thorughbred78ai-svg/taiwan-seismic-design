@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+- tw-active-control-mit v0.1.0: original MIT active seismic control simulation for Taiwan archetypes (AMD/active brace/active tendon, LQR + velocity feedback, delay/saturation/power-loss passive fallback, synthetic Kanai-Tajimi site ground motion); simulation only, no hardware output, code compliance cannot_judge. See docs/ACTIVE-CONTROL.md.
+
 - tw-seismic-damage-mit v0.1.0: original MIT rapid damage grading model trained only on synthetic Taiwan-archetype data (no NCREE/NTU data/photos/code/weights); structured observations -> minor/caution/danger probabilities, cannot_judge on missing observations, synthetic metrics not real-world validation. See docs/MODEL-CARD.md.
 
 - OpenSees external-engine reference (not MIT, not bundled): licence/citation info, OpenSeesPy script export (modal/pushover/time-history shear building), result import with IDA fragility; cannot_judge until externally run. See docs/OPENSEES.md.
