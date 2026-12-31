@@ -1,0 +1,465 @@
+{
+ "model_id": "tw-seismic-damage-mit",
+ "version": "0.1.0",
+ "warning": "Synthetic benchmark only; NOT real-world validation. External real-world accuracy = cannot_judge.",
+ "cross_seed": {
+  "per_seed": {
+   "1": {
+    "n": 4000,
+    "accuracy": 0.7895,
+    "balanced_accuracy": 0.7713,
+    "macro_f1": 0.7689,
+    "per_class_recall": {
+     "minor": 0.8384,
+     "caution": 0.5538,
+     "danger": 0.9218
+    },
+    "log_loss": 0.4694,
+    "brier": 0.2891,
+    "ece_10bin": 0.0533,
+    "danger_as_minor_rate": 0.0038,
+    "confusion_true_rows_pred_cols": [
+     [
+      1058,
+      200,
+      4
+     ],
+     [
+      288,
+      638,
+      226
+     ],
+     [
+      6,
+      118,
+      1462
+     ]
+    ]
+   },
+   "2": {
+    "n": 4000,
+    "accuracy": 0.781,
+    "balanced_accuracy": 0.7589,
+    "macro_f1": 0.756,
+    "per_class_recall": {
+     "minor": 0.8392,
+     "caution": 0.5295,
+     "danger": 0.9079
+    },
+    "log_loss": 0.4879,
+    "brier": 0.3011,
+    "ece_10bin": 0.0642,
+    "danger_as_minor_rate": 0.0048,
+    "confusion_true_rows_pred_cols": [
+     [
+      1023,
+      190,
+      6
+     ],
+     [
+      302,
+      593,
+      225
+     ],
+     [
+      8,
+      145,
+      1508
+     ]
+    ]
+   },
+   "3": {
+    "n": 4000,
+    "accuracy": 0.7817,
+    "balanced_accuracy": 0.7565,
+    "macro_f1": 0.755,
+    "per_class_recall": {
+     "minor": 0.8273,
+     "caution": 0.5251,
+     "danger": 0.9172
+    },
+    "log_loss": 0.489,
+    "brier": 0.3009,
+    "ece_10bin": 0.0581,
+    "danger_as_minor_rate": 0.006,
+    "confusion_true_rows_pred_cols": [
+     [
+      1035,
+      213,
+      3
+     ],
+     [
+      269,
+      575,
+      251
+     ],
+     [
+      10,
+      127,
+      1517
+     ]
+    ]
+   },
+   "4": {
+    "n": 4000,
+    "accuracy": 0.788,
+    "balanced_accuracy": 0.7697,
+    "macro_f1": 0.7656,
+    "per_class_recall": {
+     "minor": 0.8538,
+     "caution": 0.5371,
+     "danger": 0.9183
+    },
+    "log_loss": 0.4741,
+    "brier": 0.2959,
+    "ece_10bin": 0.0543,
+    "danger_as_minor_rate": 0.0031,
+    "confusion_true_rows_pred_cols": [
+     [
+      1045,
+      174,
+      5
+     ],
+     [
+      322,
+      623,
+      215
+     ],
+     [
+      5,
+      127,
+      1484
+     ]
+    ]
+   },
+   "5": {
+    "n": 4000,
+    "accuracy": 0.7883,
+    "balanced_accuracy": 0.7618,
+    "macro_f1": 0.7584,
+    "per_class_recall": {
+     "minor": 0.8597,
+     "caution": 0.5087,
+     "danger": 0.9169
+    },
+    "log_loss": 0.4827,
+    "brier": 0.2933,
+    "ece_10bin": 0.0559,
+    "danger_as_minor_rate": 0.0042,
+    "confusion_true_rows_pred_cols": [
+     [
+      1066,
+      170,
+      4
+     ],
+     [
+      319,
+      553,
+      215
+     ],
+     [
+      7,
+      132,
+      1534
+     ]
+    ]
+   }
+  },
+  "pooled": {
+   "n": 20000,
+   "accuracy": 0.7857,
+   "balanced_accuracy": 0.7637,
+   "macro_f1": 0.7609,
+   "per_class_recall": {
+    "minor": 0.8436,
+    "caution": 0.5312,
+    "danger": 0.9164
+   },
+   "log_loss": 0.4806,
+   "brier": 0.296,
+   "ece_10bin": 0.057,
+   "danger_as_minor_rate": 0.0044,
+   "confusion_true_rows_pred_cols": [
+    [
+     5227,
+     947,
+     22
+    ],
+    [
+     1500,
+     2982,
+     1132
+    ],
+    [
+     36,
+     649,
+     7505
+    ]
+   ]
+  }
+ },
+ "distribution_shift": {
+  "base_seed999": {
+   "n": 4000,
+   "accuracy": 0.7935,
+   "balanced_accuracy": 0.7708,
+   "macro_f1": 0.7674,
+   "per_class_recall": {
+    "minor": 0.8549,
+    "caution": 0.5261,
+    "danger": 0.9313
+   },
+   "log_loss": 0.4814,
+   "brier": 0.2961,
+   "ece_10bin": 0.0607,
+   "danger_as_minor_rate": 0.0067,
+   "confusion_true_rows_pred_cols": [
+    [
+     1049,
+     173,
+     5
+    ],
+    [
+     302,
+     594,
+     233
+    ],
+    [
+     11,
+     102,
+     1531
+    ]
+   ]
+  },
+  "high_pga_mean0.35": {
+   "n": 4000,
+   "accuracy": 0.845,
+   "balanced_accuracy": 0.7771,
+   "macro_f1": 0.7778,
+   "per_class_recall": {
+    "minor": 0.7817,
+    "caution": 0.5998,
+    "danger": 0.9497
+   },
+   "log_loss": 0.356,
+   "brier": 0.2189,
+   "ece_10bin": 0.0376,
+   "danger_as_minor_rate": 0.0024,
+   "confusion_true_rows_pred_cols": [
+    [
+     505,
+     140,
+     1
+    ],
+    [
+     170,
+     532,
+     185
+    ],
+    [
+     6,
+     118,
+     2343
+    ]
+   ]
+  },
+  "older_stock_age_hi85": {
+   "n": 4000,
+   "accuracy": 0.8063,
+   "balanced_accuracy": 0.7659,
+   "macro_f1": 0.7638,
+   "per_class_recall": {
+    "minor": 0.8365,
+    "caution": 0.5313,
+    "danger": 0.9299
+   },
+   "log_loss": 0.4465,
+   "brier": 0.2729,
+   "ece_10bin": 0.054,
+   "danger_as_minor_rate": 0.004,
+   "confusion_true_rows_pred_cols": [
+    [
+     834,
+     156,
+     7
+    ],
+    [
+     259,
+     535,
+     213
+    ],
+    [
+     8,
+     132,
+     1856
+    ]
+   ]
+  },
+  "more_soft_short": {
+   "n": 4000,
+   "accuracy": 0.8213,
+   "balanced_accuracy": 0.7652,
+   "macro_f1": 0.7684,
+   "per_class_recall": {
+    "minor": 0.78,
+    "caution": 0.566,
+    "danger": 0.9495
+   },
+   "log_loss": 0.422,
+   "brier": 0.2574,
+   "ece_10bin": 0.0463,
+   "danger_as_minor_rate": 0.0041,
+   "confusion_true_rows_pred_cols": [
+    [
+     649,
+     177,
+     6
+    ],
+    [
+     194,
+     549,
+     227
+    ],
+    [
+     9,
+     102,
+     2087
+    ]
+   ]
+  },
+  "higher_noise": {
+   "n": 4000,
+   "accuracy": 0.699,
+   "balanced_accuracy": 0.6565,
+   "macro_f1": 0.6528,
+   "per_class_recall": {
+    "minor": 0.7498,
+    "caution": 0.3753,
+    "danger": 0.8444
+   },
+   "log_loss": 0.9217,
+   "brier": 0.4488,
+   "ece_10bin": 0.1564,
+   "danger_as_minor_rate": 0.045,
+   "confusion_true_rows_pred_cols": [
+    [
+     944,
+     262,
+     53
+    ],
+    [
+     376,
+     370,
+     240
+    ],
+    [
+     79,
+     194,
+     1482
+    ]
+   ]
+  },
+  "lower_noise": {
+   "n": 4000,
+   "accuracy": 0.851,
+   "balanced_accuracy": 0.8367,
+   "macro_f1": 0.8354,
+   "per_class_recall": {
+    "minor": 0.9024,
+    "caution": 0.6385,
+    "danger": 0.9693
+   },
+   "log_loss": 0.3287,
+   "brier": 0.2089,
+   "ece_10bin": 0.0396,
+   "danger_as_minor_rate": 0.0,
+   "confusion_true_rows_pred_cols": [
+    [
+     1100,
+     119,
+     0
+    ],
+    [
+     236,
+     756,
+     192
+    ],
+    [
+     0,
+     49,
+     1548
+    ]
+   ]
+  }
+ },
+ "baselines_pooled": {
+  "majority_danger": 0.4095,
+  "crack_only_rule": 0.6114,
+  "oracle_latent_rule_upper_bound": 0.8222,
+  "model": 0.7857
+ },
+ "monotonicity": {
+  "crack_width_mm": {
+   "grid": [
+    0,
+    0.5,
+    1,
+    2,
+    3,
+    5
+   ],
+   "danger_prob": [
+    0.0006,
+    0.0014,
+    0.0034,
+    0.018,
+    0.0818,
+    0.5677
+   ],
+   "monotonic_nondecreasing": true
+  },
+  "spalling_pct": {
+   "grid": [
+    0,
+    5,
+    10,
+    20,
+    40,
+    60
+   ],
+   "danger_prob": [
+    0.0006,
+    0.0015,
+    0.0037,
+    0.02,
+    0.2347,
+    0.6775
+   ],
+   "monotonic_nondecreasing": true
+  },
+  "residual_drift_pct": {
+   "grid": [
+    0,
+    0.2,
+    0.5,
+    1.0,
+    1.5,
+    2.0
+   ],
+   "danger_prob": [
+    0.0006,
+    0.0015,
+    0.0062,
+    0.0513,
+    0.2432,
+    0.5739
+   ],
+   "monotonic_nondecreasing": true
+  }
+ },
+ "latency": {
+  "predictions": 10000,
+  "total_s": 0.0503,
+  "per_prediction_us": 5.03
+ }
+}

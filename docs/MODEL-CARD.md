@@ -34,3 +34,13 @@
 
 取得合法授權（自有蒐集同意、公開授權資料集並查核條款）之標註震損資料後，
 以相同特徵介面重訓、做跨事件驗證與校準，並更新本卡之驗證章節，才可談實務效能。
+
+## Benchmark 驗證（2026-12-31）
+
+外部公開 benchmark（IDEA/xBD 影像、DEEDS/ACI133 建物層級表、Nepal 屬性）
+與本模型結構化構件觀測介面不相容，外部真實準確率維持 `cannot_judge`，
+不以不相容資料假造對照。本機合成 benchmark（跨種子 20,000 筆準確率
+0.7857、macro F1 0.7609、caution recall 0.5312、danger→minor 0.0044、
+ECE 0.0570；高噪聲偏移退化至 0.6990）詳見 `docs/BENCHMARK-TW-DAMAGE.md`，
+腳本 `model/benchmark_tw_damage.py`、結果 `model/benchmark-results.json`。
+合成 benchmark 不是真實世界驗證。
