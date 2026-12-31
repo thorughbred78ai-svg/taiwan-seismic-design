@@ -133,6 +133,15 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 }</textarea></label>
 <p><button type="button" data-hh-entry="3" data-endpoint="/api/active-control/simulate">執行 / Run</button> <code>POST /api/active-control/simulate</code></p>
 <pre id="hhEntryOut3" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
+<div style="margin-top:12px"><h3>台灣結構外審篩選 MIT 模型 / Taiwan structural peer-review screening MIT model</h3><p>超高層/特殊結構外審觸發篩選（高度50m、大跨度、深開挖、液化/斷層、非規範系統）與送審前文件/模型檢核；非委託審查本身、不核准設計，是否須外審由主管機關認定，cannot_judge 不代表免外審或安全。Screening only, not the statutory review or an approval. <a href="/api/peer-review/info">模型說明 / Model info</a></p>
+<label>輸入 JSON / Input JSON<textarea id="hhEntryInput9" rows="6" style="width:100%;box-sizing:border-box">{
+ &quot;stories&quot;: 25, &quot;height_m&quot;: 85, &quot;structural_system&quot;: &quot;src&quot;,
+ &quot;max_span_m&quot;: 12, &quot;excavation_depth_m&quot;: 10, &quot;transfer_structure&quot;: true,
+ &quot;period_s&quot;: 2.4, &quot;max_drift_ratio&quot;: 0.012, &quot;modal_mass_participation_pct&quot;: 93,
+ &quot;docs&quot;: {&quot;structural_report&quot;: true, &quot;geotech_report&quot;: true, &quot;drawings&quot;: true}
+}</textarea></label>
+<p><button type="button" data-hh-entry="9" data-endpoint="/api/peer-review/assess">執行 / Run</button> <code>POST /api/peer-review/assess</code></p>
+<pre id="hhEntryOut9" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
 <script>(function(){document.querySelectorAll('[data-hh-entry]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-hh-entry'),out=document.getElementById('hhEntryOut'+i),body;try{body=JSON.parse(document.getElementById('hhEntryInput'+i).value);}catch(e){out.textContent='cannot_judge: JSON 格式錯誤 / invalid JSON';return;}out.textContent='執行中 / Running…';fetch(b.getAttribute('data-endpoint'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});}).catch(function(){out.textContent='cannot_judge: 無法連線 / request failed';});});});})();</script>
 </section>
 

@@ -33,6 +33,8 @@ curl http://127.0.0.1:8898/api/health
 | GET | `/api/opensees/info` | OpenSees 外部引擎引用說明（非MIT、未打包、學術引用）Licence/citation info | - | JSON |
 | POST | `/api/opensees/export` | 產生 OpenSeesPy 腳本供外部執行（本服務不執行）Generate script, not run here | `stories[]`{weight_kn,height_m,stiffness_kn_m,yield_shear_kn?}+`analysis` | JSON：script+授權/引用，結果 cannot_judge |
 | POST | `/api/opensees/import` | 彙整貼回之外部結果 Import external results | periods_s/max_interstory_drift_ratio/collapse_intensities_g 等 | JSON 彙整，真實性 cannot_judge |
+| GET | `/api/peer-review/info` | 台灣結構外審篩選模型說明 Peer-review screening info | - | JSON |
+| POST | `/api/peer-review/assess` | 外審觸發篩選+文件完整度+模型合理性 Screening (not statutory review) | stories/height_m/structural_system/max_span_m/excavation_depth_m/docs{} 等 | JSON：screening/triggers/findings/readiness，cannot_judge 不代表免外審 |
 | GET | `/api/code-search?q=` | 耐震規範關鍵字查詢（97條/17類摘要） | `q`中英關鍵字 | JSON：條目摘要（非全文） |
 
 ## curl 範例 / Examples

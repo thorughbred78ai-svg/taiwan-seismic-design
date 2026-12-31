@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+- tw-structural-peer-review-mit v0.1.0: original MIT Taiwan structural peer-review (external review) screening for supertall/special structures using published Taipei/Kaohsiung thresholds (height 50 m, long span, deep excavation, liquefaction/fault, non-code system), document completeness and model-plausibility checks; screening only, not the statutory review or an approval, cannot_judge never means exempt. External benchmark: Taipei 101 / Ohtori 20-story / low-rise / threshold cases. See docs/PEER-REVIEW.md, docs/BENCHMARK-PEER-REVIEW.md.
+
 - External benchmark validation for tw-active-control-mit: Spencer et al. (1998) AMD modal/AMD-ratio, Ohtori et al. (2004) 20-story modal (errors <=4%), SDOF harmonic analytic (<=2.3%); default LQR saturation/worsening disclosed, tuned gains improve all metrics; exact J-indices cannot_judge. See docs/BENCHMARK-ACTIVE-CONTROL.md, model/benchmark_active_control.py.
 
 - tw-active-control-mit v0.1.0: original MIT active seismic control simulation for Taiwan archetypes (AMD/active brace/active tendon, LQR + velocity feedback, delay/saturation/power-loss passive fallback, synthetic Kanai-Tajimi site ground motion); simulation only, no hardware output, code compliance cannot_judge. See docs/ACTIVE-CONTROL.md.
