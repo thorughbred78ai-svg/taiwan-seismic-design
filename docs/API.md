@@ -71,3 +71,5 @@ curl -X POST http://127.0.0.1:8898/api/sdof -H 'content-type: application/json' 
 - 截圖缺口：`docs/screenshot.png` 為改版前畫面（未含日夜切換與 AI 卡），待實機重拍，未偽造新圖。
 
 - OpenSees 非 MIT 授權且未打包於本專案；僅外部引擎引用（腳本產生/結果匯入），詳見 [OPENSEES.md](OPENSEES.md)。 OpenSees is not MIT-licensed and not bundled; external-engine reference only, see OPENSEES.md.
+
+- 台灣震損速評 MIT 模型：`POST /api/tw-damage/assess`（component/crack_width_mm/spalling_pct/rebar_exposed/residual_drift_pct/tilt_deg/built_year/stories/soft_story/short_column/pga_g；缺關鍵觀測 422 cannot_judge）、`GET /api/tw-damage/model`（MIT 權重與合成指標）。原創合成資料訓練，未使用國震中心/台大資料或照片；非紅黃單判定，須技師最終判斷，詳見 [MODEL-CARD.md](MODEL-CARD.md)。

@@ -107,6 +107,20 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 }</textarea></label>
 <p><button type="button" data-hh-entry="1" data-endpoint="/api/opensees/export">執行 / Run</button> <code>POST /api/opensees/export</code></p>
 <pre id="hhEntryOut1" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
+<div style="margin-top:12px"><h3>台灣震損速評 MIT 模型 / Taiwan damage MIT model</h3><p>原創合成資料訓練（台灣建物原型），未使用國震中心/台大資料或照片；合成指標非真實驗證，非紅黃單判定，cannot_judge 不代表安全，須技師最終判斷。Original synthetic-data model; not real-world validated, not a red/yellow-tag determination. <a href="/api/tw-damage/model">模型卡與權重 / Model card &amp; weights</a></p>
+<label>輸入 JSON / Input JSON<textarea id="hhEntryInput2" rows="6" style="width:100%;box-sizing:border-box">{
+ &quot;component&quot;: &quot;column&quot;,
+ &quot;crack_width_mm&quot;: 3.5,
+ &quot;spalling_pct&quot;: 25,
+ &quot;rebar_exposed&quot;: true,
+ &quot;residual_drift_pct&quot;: 0.9,
+ &quot;built_year&quot;: 1992,
+ &quot;stories&quot;: 5,
+ &quot;soft_story&quot;: true,
+ &quot;pga_g&quot;: 0.32
+}</textarea></label>
+<p><button type="button" data-hh-entry="2" data-endpoint="/api/tw-damage/assess">執行 / Run</button> <code>POST /api/tw-damage/assess</code></p>
+<pre id="hhEntryOut2" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
 <script>(function(){document.querySelectorAll('[data-hh-entry]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-hh-entry'),out=document.getElementById('hhEntryOut'+i),body;try{body=JSON.parse(document.getElementById('hhEntryInput'+i).value);}catch(e){out.textContent='cannot_judge: JSON 格式錯誤 / invalid JSON';return;}out.textContent='執行中 / Running…';fetch(b.getAttribute('data-endpoint'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});}).catch(function(){out.textContent='cannot_judge: 無法連線 / request failed';});});});})();</script>
 </section>
 

@@ -1,0 +1,130 @@
+{
+ "model_id": "tw-seismic-damage-mit",
+ "version": "0.1.0",
+ "license": "MIT",
+ "creator": "HHHuang",
+ "task": "structured component-observation rapid damage grading (minor/caution/danger)",
+ "provenance": "Original synthetic data only (seed 20261231, 8000 samples). No real photos, no NCREE/NTU data, code, weights or labels.",
+ "taiwan_archetypes": [
+  "RC frame",
+  "brick infill wall",
+  "soft story",
+  "short column",
+  "built before 2000 code era"
+ ],
+ "features": [
+  "crack_width_mm_norm",
+  "spalling_pct_norm",
+  "rebar_exposed",
+  "residual_drift_pct_norm",
+  "tilt_deg_norm",
+  "component_column",
+  "component_wall",
+  "brick_wall",
+  "age_years_norm",
+  "built_before_2000",
+  "stories_norm",
+  "soft_story",
+  "pga_g_norm",
+  "short_column"
+ ],
+ "classes": [
+  "minor",
+  "caution",
+  "danger"
+ ],
+ "weights": [
+  [
+   -4.3763,
+   -4.939943,
+   -2.131398,
+   -5.012209,
+   -3.936779,
+   -1.930854,
+   -0.908608,
+   1.035897,
+   0.165961,
+   -0.93957,
+   -0.059099,
+   -2.868793,
+   -1.737925,
+   -2.623744
+  ],
+  [
+   -0.234057,
+   0.367998,
+   -1.275245,
+   0.164794,
+   -0.634092,
+   -0.1643,
+   0.661445,
+   0.818236,
+   -0.210943,
+   -1.013361,
+   0.326239,
+   0.080657,
+   -0.50549,
+   -0.275697
+  ],
+  [
+   4.610357,
+   4.571944,
+   3.406643,
+   4.847415,
+   4.570871,
+   2.095154,
+   0.247162,
+   -1.854133,
+   0.044983,
+   1.952931,
+   -0.26714,
+   2.788136,
+   2.243414,
+   2.899441
+  ]
+ ],
+ "bias": [
+  7.010112,
+  1.774459,
+  -8.784572
+ ],
+ "training": {
+  "algorithm": "multinomial logistic regression, pure stdlib gradient descent",
+  "samples": 8000,
+  "train": 6400,
+  "holdout": 1600,
+  "epochs": 60,
+  "class_distribution": {
+   "minor": 2408,
+   "caution": 2218,
+   "danger": 3374
+  }
+ },
+ "synthetic_metrics": {
+  "train_accuracy": 0.7844,
+  "holdout_accuracy": 0.7806,
+  "holdout_confusion_true_rows_pred_cols": [
+   [
+    408,
+    79,
+    2
+   ],
+   [
+    120,
+    244,
+    97
+   ],
+   [
+    1,
+    52,
+    597
+   ]
+  ],
+  "warning": "Synthetic holdout only; NOT real-world validation."
+ },
+ "limits": [
+  "cannot_judge when key observations missing; never means safe",
+  "not a red/yellow-tag determination; licensed engineer final judgment required",
+  "no photo inference in v0.1; structured observations only"
+ ]
+}

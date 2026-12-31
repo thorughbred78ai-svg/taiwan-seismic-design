@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+- tw-seismic-damage-mit v0.1.0: original MIT rapid damage grading model trained only on synthetic Taiwan-archetype data (no NCREE/NTU data/photos/code/weights); structured observations -> minor/caution/danger probabilities, cannot_judge on missing observations, synthetic metrics not real-world validation. See docs/MODEL-CARD.md.
+
 - OpenSees external-engine reference (not MIT, not bundled): licence/citation info, OpenSeesPy script export (modal/pushover/time-history shear building), result import with IDA fragility; cannot_judge until externally run. See docs/OPENSEES.md.
 
 - Homepage entry card for recently added API features (synthetic editable example, bilingual, cannot_judge labelled).

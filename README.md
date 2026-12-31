@@ -237,3 +237,9 @@ By default the server binds `127.0.0.1` on its default port. Set `PORT` to chang
 OpenSees 非 MIT 授權，本專案未打包/複製/散布其程式碼；僅提供學術引用說明、由樓層參數產生 OpenSeesPy 腳本供使用者以合法取得之環境外部執行、及結果匯入彙整（未執行/真實性皆 `cannot_judge`）。授權、智慧財產權與學術引用規範見 [docs/OPENSEES.md](docs/OPENSEES.md)。
 
 OpenSees is not MIT-licensed and is not bundled, copied, or redistributed here; this project only cites it academically, generates an OpenSeesPy script from caller parameters for external execution in a lawfully obtained environment, and summarises pasted-back results (`cannot_judge` until run / for authenticity). See [docs/OPENSEES.md](docs/OPENSEES.md).
+
+## 台灣震損速評 MIT 模型 / Taiwan seismic damage MIT model
+
+原創 `tw-seismic-damage-mit` v0.1.0（MIT）：以台灣建物原型（RC 構架/磚牆/軟弱層/短柱/2000 年前老屋）之**原創合成資料**訓練多類別邏輯迴歸，由結構化構件觀測（裂縫/剝落/鋼筋外露/殘餘位移/傾斜等）輸出輕微/注意/危險機率。未使用國震中心/台大資料、照片、程式或權重；合成 holdout 指標非真實世界驗證，非紅黃單判定，缺觀測 `cannot_judge` 不代表安全，須技師最終判斷。訓練腳本 `model/train_tw_damage.py`、權重 `model/tw-damage-model.json`、模型卡 [docs/MODEL-CARD.md](docs/MODEL-CARD.md)，API `POST /api/tw-damage/assess`、`GET /api/tw-damage/model`。
+
+Original MIT model trained only on synthetic Taiwan-archetype data; no NCREE/NTU data, photos, code or weights. Synthetic metrics are not real-world validation; not a red/yellow-tag determination.
