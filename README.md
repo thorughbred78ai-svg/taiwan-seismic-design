@@ -227,3 +227,7 @@ By default the server binds `127.0.0.1` on its default port. Set `PORT` to chang
 - 證據：`GET /api/evidence`，未記錄逐筆來源為 cannot_judge，不代表安全。
 - 離線行為見上方離線小節；主題/六語/AI 卡為本機附加資源，AI 推論需本機 Ollama，雲端升級需操作者自備金鑰（mode 600，勿入 repo）。
 - 截圖缺口：`docs/screenshot.png` 為改版前畫面（未含日夜切換與 AI 卡），待實機重拍，未偽造新圖。
+
+## Demo / 示範
+
+- [Demo guide / 示範文件](docs/DEMO.md) — local trial, screenshot, honest hosted-demo status. 本機試用、截圖與託管 demo 誠實狀態。
