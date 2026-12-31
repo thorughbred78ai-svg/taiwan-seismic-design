@@ -133,7 +133,7 @@ pub fn tier_for_with_temp(
         // never assumed cool): downshift to the small model, cloud off.
         ("busy", "qwen3.5:0.8b", 1, 30, false)
     } else {
-        ("normal", "qwen3.5:2b", 2, 60, true)
+        ("normal", "qwen3.5:0.8b", 1, 45, true)
     }
 }
 
@@ -224,6 +224,8 @@ pub fn status_json_at(enabled: bool, default_ollama_addr: &str) -> Value {
             "cloud_escalation_allowed": cloud,
             "confidence_threshold": 0.80,
             "confidential_never_escalates": true,
+            "default_local_model": "qwen3.5:0.8b",
+            "think": false,
         },
         "start_stop_scope_zh": "啟動/停止僅切換本服務 AI 功能閘門，不啟停共用 Ollama daemon，避免影響其他本機服務",
         "start_stop_scope_en": "Start/stop toggles this service's AI feature gate only; it does not start or stop the shared Ollama daemon",
@@ -240,7 +242,7 @@ mod tests {
     #[test]
     fn tiers_adapt_to_load_and_memory() {
         assert_eq!(tier_for(0.2, 0.6).0, "normal");
-        assert_eq!(tier_for(0.2, 0.6).1, "qwen3.5:2b");
+        assert_eq!(tier_for(0.2, 0.6).1, "qwen3.5:0.8b"); // hh-spec-v3 default, think:false
         assert!(tier_for(0.2, 0.6).4);
         assert_eq!(tier_for(0.7, 0.6).0, "busy");
         assert_eq!(tier_for(0.7, 0.6).1, "qwen3.5:0.8b");
@@ -269,5 +271,7 @@ mod tests {
         assert_eq!(v["ai_enabled"], false);
         assert_eq!(v["effective_state"], "stopped");
         assert_eq!(v["auto_params"]["confidential_never_escalates"], true);
+        assert_eq!(v["auto_params"]["think"], false);
+        assert_eq!(v["auto_params"]["default_local_model"], "qwen3.5:0.8b");
     }
 }

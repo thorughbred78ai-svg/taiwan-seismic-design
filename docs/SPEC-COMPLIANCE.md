@@ -32,3 +32,8 @@ Offline behaviour and any CDN use must be documented in README; core pages shoul
 offline where feasible. Deploy flow: build (low parallelism, pause >=85C) -> restart ->
 `scripts/deploy_check.py` (binary freshness + health/version + temp <90C) -> real screenshot
 (never fabricated).
+
+## hh-spec-v3 adoption (2026-12-31)
+- Verification gate: `scripts/verify_project.py` (spec/secret/RustSec, optional cargo test + deploy_check; sequential, CPU guard 85/90C).
+- AI default: local `qwen3.5:0.8b`, `think:false`, concurrency 1; cloud only confidence <0.80/complex, confidential never escalates.
+- Analysis/visual: evidence-labelled collector outputs; MapLibre/PMTiles in place, inline SVG/canvas, no CDN/heavy deps; deck.gl/Cesium only if proven need.
