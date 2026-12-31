@@ -5,6 +5,7 @@ use axum::{http::StatusCode, response::{Html, IntoResponse, Json}, routing::{get
 use serde::{Deserialize, Serialize};
 
 mod ai_feature;
+mod fragility;
 mod ai_status;
 const INDEX: &str = include_str!("index.html");
 const ZONES: &str = include_str!("../data/zones.json");
@@ -794,6 +795,7 @@ async fn main() {
         .route("/api/modal", post(api_modal))
         .route("/api/sdof", post(api_sdof))
         .route("/api/pushover", post(api_pushover))
+        .route("/api/fragility/ida", post(fragility::api_fragility))
         .route("/api/school/prelim", post(api_school_prelim))
         .route("/api/school/detail", post(api_school_detail))
         .route("/api/code-search", get(api_code_search))
