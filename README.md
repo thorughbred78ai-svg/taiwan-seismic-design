@@ -231,3 +231,9 @@ By default the server binds `127.0.0.1` on its default port. Set `PORT` to chang
 ## Demo / 示範
 
 - [Demo guide / 示範文件](docs/DEMO.md) — local trial, screenshot, honest hosted-demo status. 本機試用、截圖與託管 demo 誠實狀態。
+
+## OpenSees 外部引擎引用 / OpenSees external-engine reference
+
+OpenSees 非 MIT 授權，本專案未打包/複製/散布其程式碼；僅提供學術引用說明、由樓層參數產生 OpenSeesPy 腳本供使用者以合法取得之環境外部執行、及結果匯入彙整（未執行/真實性皆 `cannot_judge`）。授權、智慧財產權與學術引用規範見 [docs/OPENSEES.md](docs/OPENSEES.md)。
+
+OpenSees is not MIT-licensed and is not bundled, copied, or redistributed here; this project only cites it academically, generates an OpenSeesPy script from caller parameters for external execution in a lawfully obtained environment, and summarises pasted-back results (`cannot_judge` until run / for authenticity). See [docs/OPENSEES.md](docs/OPENSEES.md).

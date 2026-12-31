@@ -97,6 +97,16 @@ div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="ba
 }</textarea></label>
 <p><button type="button" data-hh-entry="0" data-endpoint="/api/fragility/ida">執行 / Run</button> <code>POST /api/fragility/ida</code></p>
 <pre id="hhEntryOut0" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
+<div style="margin-top:12px"><h3>OpenSees 外部引擎引用 / OpenSees external-engine reference</h3><p>OpenSees 非 MIT 授權、本平台未打包其程式碼；僅產生腳本供自行以合法取得之 OpenSeesPy 執行，未執行前結果 cannot_judge，須技師最終判斷並依學術規範引用。OpenSees is not MIT-licensed and is not bundled; this generates a script to run with your own lawfully obtained OpenSeesPy. Results are cannot_judge until run; cite academically. <a href="/api/opensees/info">授權與引用說明 / Licence &amp; citation</a></p>
+<label>輸入 JSON / Input JSON<textarea id="hhEntryInput1" rows="6" style="width:100%;box-sizing:border-box">{
+ &quot;analysis&quot;: &quot;modal&quot;,
+ &quot;stories&quot;: [
+  {&quot;weight_kn&quot;: 1000, &quot;height_m&quot;: 3, &quot;stiffness_kn_m&quot;: 10000, &quot;yield_shear_kn&quot;: 800},
+  {&quot;weight_kn&quot;: 1000, &quot;height_m&quot;: 6, &quot;stiffness_kn_m&quot;: 10000}
+ ]
+}</textarea></label>
+<p><button type="button" data-hh-entry="1" data-endpoint="/api/opensees/export">執行 / Run</button> <code>POST /api/opensees/export</code></p>
+<pre id="hhEntryOut1" style="white-space:pre-wrap;overflow:auto;font-size:13px">尚未執行 / Not run yet</pre></div>
 <script>(function(){document.querySelectorAll('[data-hh-entry]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-hh-entry'),out=document.getElementById('hhEntryOut'+i),body;try{body=JSON.parse(document.getElementById('hhEntryInput'+i).value);}catch(e){out.textContent='cannot_judge: JSON 格式錯誤 / invalid JSON';return;}out.textContent='執行中 / Running…';fetch(b.getAttribute('data-endpoint'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});}).catch(function(){out.textContent='cannot_judge: 無法連線 / request failed';});});});})();</script>
 </section>
 

@@ -30,6 +30,9 @@ curl http://127.0.0.1:8898/api/health
 | POST | `/api/pushover` | 簡化Pushover（雙線性層彈簧） | 譜參數攤平+`stories[]`（含yield_shear） | JSON：降伏順序、容量譜Sa-Sd、等位移需求/延性估計 |
 | POST | `/api/school/prelim` | 校舍初評 Is=E×Q | `e`或a_c/a_rcw/a_bw4/a_bw3/floor_area_cm2/z_code；q1..q6預設1 | JSON：Is與判定（<80優先詳評、80-100有疑慮、>=100尚無疑慮） |
 | POST | `/api/school/detail` | 校舍詳評 CDR | `capacity_pga_g`、`demand_pga_g`必填；importance、floor_areas_m2、total_area_m2、unit_cost_ntd_m2、stories選填 | JSON：CDR判定、材料試驗數量、補強工法比較、經費概估 |
+| GET | `/api/opensees/info` | OpenSees 外部引擎引用說明（非MIT、未打包、學術引用）Licence/citation info | - | JSON |
+| POST | `/api/opensees/export` | 產生 OpenSeesPy 腳本供外部執行（本服務不執行）Generate script, not run here | `stories[]`{weight_kn,height_m,stiffness_kn_m,yield_shear_kn?}+`analysis` | JSON：script+授權/引用，結果 cannot_judge |
+| POST | `/api/opensees/import` | 彙整貼回之外部結果 Import external results | periods_s/max_interstory_drift_ratio/collapse_intensities_g 等 | JSON 彙整，真實性 cannot_judge |
 | GET | `/api/code-search?q=` | 耐震規範關鍵字查詢（97條/17類摘要） | `q`中英關鍵字 | JSON：條目摘要（非全文） |
 
 ## curl 範例 / Examples
@@ -66,3 +69,5 @@ curl -X POST http://127.0.0.1:8898/api/sdof -H 'content-type: application/json' 
 - 證據：`GET /api/evidence`，未記錄逐筆來源為 cannot_judge，不代表安全。
 - 離線行為見上方離線小節；主題/六語/AI 卡為本機附加資源，AI 推論需本機 Ollama，雲端升級需操作者自備金鑰（mode 600，勿入 repo）。
 - 截圖缺口：`docs/screenshot.png` 為改版前畫面（未含日夜切換與 AI 卡），待實機重拍，未偽造新圖。
+
+- OpenSees 非 MIT 授權且未打包於本專案；僅外部引擎引用（腳本產生/結果匯入），詳見 [OPENSEES.md](OPENSEES.md)。 OpenSees is not MIT-licensed and not bundled; external-engine reference only, see OPENSEES.md.

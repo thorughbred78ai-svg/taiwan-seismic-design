@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+- OpenSees external-engine reference (not MIT, not bundled): licence/citation info, OpenSeesPy script export (modal/pushover/time-history shear building), result import with IDA fragility; cannot_judge until externally run. See docs/OPENSEES.md.
+
 - Homepage entry card for recently added API features (synthetic editable example, bilingual, cannot_judge labelled).
 - IDA lognormal fragility endpoint from caller-supplied collapse intensities (cannot_judge when insufficient).
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).
