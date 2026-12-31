@@ -17,8 +17,40 @@ section.wide{max-width:1300px;margin:auto;padding:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
 .result{font-size:15px;line-height:1.8}.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#dcfce7;color:#14532d;font-weight:700}
 .codeitem{border-bottom:1px solid #e2e8f0;padding:10px 0}.codeitem b{color:#14532d}
-</style></head><body>
-<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p data-i18n="subtitle">耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p></header>
+</style><script>/* hh-theme-v1 pre-paint: stored choice wins, else system preference */
+(function(){try{var t=localStorage.getItem("hhhuang-theme");
+if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+document.documentElement.dataset.theme=t;}catch(e){
+document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}})();
+</script>
+<style>/* hh-theme-v1: Primer (GitHub) colour tokens + Linear type/radius/shadow.
+   Shared by geosecure / water-hub / gis-ai / Pages index / service template.
+   Canonical copy + rollout for the other 56: taiwan-shared-crates/docs/UI-THEME.md */
+:root{color-scheme:light;--bg:#f6f8fa;--canvas:#fff;--surface:#fff;--surface2:#eef1f4;--subtle:#f6f8fa;--text:#1f2328;--fg:#1f2328;--muted:#59636e;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--warn:#9a6700;--warn-bg:#fff8c5;--radius:12px;--shadow:0 1px 2px rgba(31,35,40,.06),0 8px 24px rgba(31,35,40,.06)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1117;--canvas:#0d1117;--surface:#161b22;--surface2:#1a2029;--subtle:#161b22;--text:#e6edf3;--fg:#e6edf3;--muted:#9198a1;--border:#30363d;--accent:#4493f8;--accent-bg:#0c2d6b;--ok:#3fb950;--warn:#d29922;--warn-bg:#2a2110;--shadow:none}
+body{background:var(--bg)!important;color:var(--text)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",system-ui,sans-serif;letter-spacing:-.011em;transition:background-color .15s ease,color .15s ease}
+header,.topbar{background:var(--surface)!important;color:var(--text)!important;border-bottom:1px solid var(--border)}
+h1,h2,h3{letter-spacing:-.02em}
+.card,.geo-card,section.panel,.stat,.searchbox{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important;border-radius:var(--radius);box-shadow:var(--shadow)}
+button,select,input,textarea{background:var(--subtle)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:8px}
+button:hover,select:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+button#ask,button#report,.btn.primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+#themeToggle{font-weight:600;cursor:pointer;padding:6px 12px;white-space:nowrap}
+.searchbox input{background:transparent!important;border:0!important}
+a{color:var(--accent)}
+code,pre{background:var(--subtle)!important;color:var(--text)!important;border-color:var(--border)!important;border-radius:6px}
+small,.small,.sub,.desc,.repo{color:var(--muted)!important}
+#bar,#ogcbar{background:var(--subtle)!important;color:var(--text)!important;border-color:var(--border)!important}
+.warn{background:var(--warn-bg)!important;color:var(--text)!important}
+.chip,.tag,.geo-links a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+.chip[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important}
+.geo-badge,.mod,.badge:not(.live):not(.snapshot):not(.cannot_judge):not(.ok){background:var(--accent-bg)!important;color:var(--accent)!important}
+div[style*="background:#f6f8fa"],div[style*="background:#ecfeff"],div[style*="background:#fff7ed"],div[style*="background:#f0fdf4"],div[style*="background:#fdf2f8"]{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head><body>
+<header><span class="lang"><button onclick="setLang('zh')">繁體中文</button><button onclick="setLang('en')">English</button></span><h1 data-i18n="title">台灣耐震設計與校舍評估平台</h1><p data-i18n="subtitle">耐震設計（地震力/反應譜/進階分析）· 校舍初評詳評 · 台灣耐震規範查詢（17類）· 創作者 HHHuang · 初步參考，須經技師簽證</p><button id="themeToggle" type="button" aria-label="日間／夜間切換 Theme toggle">夜間 / Dark</button></header>
 <nav class="tabs">
 <button data-tab="basic" class="on" onclick="showTab('basic')" data-i18n="tab_basic">基本設計</button>
 <button data-tab="advanced" onclick="showTab('advanced')" data-i18n="tab_adv">進階分析</button>
@@ -308,4 +340,134 @@ document.getElementById('code_q').addEventListener('keydown',e=>{if(e.key==='Ent
 setLang(LANG);
 
 init();
-</script></body></html>
+</script>
+<!-- AI feature card (batch B): local-first summary/classify/qa/anomaly/report -->
+<section id="ai-feature-card" class="card" style="margin:16px;padding:14px;border:1px solid #8884;border-radius:10px" aria-label="Local AI features">
+<h2>本機 AI 功能 / Local AI Features</h2>
+<p>摘要／分類／問答／異常偵測／報告草稿：本機 Ollama qwen 優先，信心 &lt;0.80 或複雜才升級雲端；機密／個資永不升級，無雲端金鑰回 cannot_judge 不假造；高風險須人工確認；負載自動調整模型／並行／timeout，CPU ≥85°C 降載、≥90°C 延後且不升級雲端。啟停僅切換本服務 AI 閘門，不啟停共用 Ollama。cannot_judge 不代表安全，AI 輸出需專家最終判斷。<br>
+Summary / classify / QA / anomaly / report draft: local Ollama qwen first; cloud only when confidence &lt;0.80 or complex; confidential data never escalates; no cloud key = cannot_judge; high risk needs human confirmation; load/thermal-adaptive (downshift from 85 C, defer at/above 90 C).</p>
+<p><button id="aiFStart" type="button">▶ 啟動 AI / Start</button>
+<button id="aiFStop" type="button">■ 停止 AI / Stop</button>
+<button id="aiFRefresh" type="button">↻ 狀態 / Status</button></p>
+<p><label>任務 Task <select id="aiTask">
+<option value="summary">摘要 summary</option><option value="classify">分類 classify</option>
+<option value="qa">問答 qa</option><option value="anomaly">異常偵測 anomaly</option>
+<option value="report_draft">報告草稿 report_draft</option></select></label>
+<label>敏感度 Sensitivity <select id="aiSens">
+<option value="public">public</option><option value="internal" selected>internal</option>
+<option value="confidential">confidential（永不升級）</option>
+<option value="personal_data">personal_data（永不升級）</option></select></label>
+<label>風險 Risk <select id="aiRisk">
+<option value="low" selected>low</option><option value="medium">medium</option>
+<option value="high">high（人工確認）</option><option value="critical">critical（人工確認）</option></select></label>
+<label><input id="aiComplex" type="checkbox"> 複雜 complex</label>
+<label><input id="aiHuman" type="checkbox"> 已人工確認 human confirmed</label></p>
+<p><input id="aiQuestion" type="text" size="60" placeholder="問答問題（qa 才需）/ Question (qa only)"></p>
+<p><textarea id="aiText" rows="5" cols="80" maxlength="8000" placeholder="輸入文字（≤8000字，勿貼金鑰/個資）/ Input text (no keys/personal data)"></textarea></p>
+<p><button id="aiRun" type="button">執行 / Run</button></p>
+<pre id="aiOut" style="white-space:pre-wrap;font-size:13px">…</pre>
+<p><code>GET /api/ai/status</code> <code>POST /api/ai/start|stop|task</code></p>
+</section>
+<script>
+(function(){
+var out=document.getElementById('aiOut');
+function showStatus(j){var p=j.auto_params||{},l=j.load||{};
+ out.textContent='AI: '+(j.ai_enabled?'啟動 enabled':'停止 stopped')+' · '+j.effective_state+
+ '\nOllama: '+(j.ollama_reachable?'可連線 reachable':'cannot_judge')+
+ ' · 負載 load tier: '+j.load_tier+(l.status==='measured'?(' (load1='+l.load1+'/'+l.cpus+' CPU) '):' ')+
+ (j.cpu_temp_c!=null?('· CPU '+j.cpu_temp_c+'°C / 上限 ceiling '+(j.cpu_temp_ceiling_c||90)+'°C '):'· CPU 溫度 cannot_judge ')+
+ '\n自動 auto: model='+p.model+', concurrency='+p.max_concurrency+', timeout='+p.timeout_secs+'s'+
+ ', cloud='+(p.cloud_escalation_allowed?'允許 allowed (信心<'+p.confidence_threshold+')':'關閉 off')+
+ ', cloud_configured='+j.cloud_configured+'\n'+(j.quota_note_zh||'');}
+function load(){fetch('/api/ai/status').then(function(r){return r.json();}).then(showStatus)
+ .catch(function(){out.textContent='cannot_judge';});}
+function act(path){fetch(path,{method:'POST'}).then(function(r){return r.json();}).then(showStatus)
+ .catch(function(){out.textContent='cannot_judge';});}
+document.getElementById('aiFStart').addEventListener('click',function(){act('/api/ai/start');});
+document.getElementById('aiFStop').addEventListener('click',function(){act('/api/ai/stop');});
+document.getElementById('aiFRefresh').addEventListener('click',load);
+document.getElementById('aiRun').addEventListener('click',function(){
+ var body={task:document.getElementById('aiTask').value,
+  text:document.getElementById('aiText').value,
+  question:document.getElementById('aiQuestion').value,
+  sensitivity:document.getElementById('aiSens').value,
+  risk:document.getElementById('aiRisk').value,
+  complex:document.getElementById('aiComplex').checked,
+  human_confirmed:document.getElementById('aiHuman').checked};
+ out.textContent='執行中 running…（本機推論可能需數十秒）';
+ fetch('/api/ai/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ .then(function(r){return r.json();}).then(function(j){
+  out.textContent='狀態 status: '+j.status+' · accepted='+j.accepted+
+   ' · confidence='+(j.confidence!=null?j.confidence:(j.local_confidence!=null?j.local_confidence:'-'))+
+   ' · source='+(j.source||'-')+' · cloud='+j.escalated_to_cloud+
+   ' · human_confirmation_required='+j.human_confirmation_required+
+   (j.category?'\n分類 category: '+j.category:'')+
+   '\n'+(j.result_zh||'')+'\n'+(j.result_en||'')+
+   (j.local_draft_zh?'\n[未採納本機草稿 local draft] '+j.local_draft_zh:'')+
+   '\n'+(j.note_zh||'');})
+ .catch(function(){out.textContent='cannot_judge';});});
+load();
+})();
+</script>
+
+<!-- Evidence card (batch B) -->
+<section id="evidence-card" class="card" style="margin:16px;padding:14px;border:1px solid #8884;border-radius:10px">
+<h2>證據與來源 / Evidence and Provenance</h2>
+<p>來源清單見 README 與 docs/API.md；未記錄之逐筆來源為 cannot_judge，不代表安全或合格。狀態見 <code>/api/evidence</code>。<br>
+Sources are listed in README and docs/API.md; unrecorded per-record provenance is cannot_judge, never safe. See <code>/api/evidence</code>.</p>
+<p><a href="/api/evidence">/api/evidence</a></p>
+</section>
+
+<!-- i18n6 (batch B): six-language switcher zh-TW/en/ja/ko/fr/de, main copy only, partial labelled honestly.
+     Additive: zh/en keep the original page behaviour; ja/ko/fr/de translate matched main-copy strings only. -->
+<div id="i18n6" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:var(--surface,#fff);color:var(--text,#111);border:1px solid #8886;border-radius:10px;padding:8px 10px;font-size:14px;box-shadow:0 2px 10px #0003">
+<label>🌐 <select id="i18n6sel" aria-label="Language">
+<option value="zh">繁體中文</option><option value="en">English</option>
+<option value="ja">日本語</option><option value="ko">한국어</option>
+<option value="fr">Français</option><option value="de">Deutsch</option>
+</select></label>
+<div id="i18n6note" style="display:none;max-width:330px;font-size:12px;margin-top:6px"></div>
+</div>
+<script>
+(function(){
+var DICT={"台灣耐震設計與校舍評估平台": {"ja": "台湾耐震設計・校舎評価プラットフォーム", "ko": "대만 내진설계 및 학교 건물 평가 플랫폼", "fr": "Plateforme taïwanaise de conception parasismique et d'évaluation des écoles", "de": "Taiwanesische Plattform für Erdbebenbemessung und Schulgebäudebewertung"}, "Taiwan Seismic Design and School Evaluation Platform": {"ja": "台湾耐震設計・校舎評価プラットフォーム", "ko": "대만 내진설계 및 학교 건물 평가 플랫폼", "fr": "Plateforme taïwanaise de conception parasismique et d'évaluation des écoles", "de": "Taiwanesische Plattform für Erdbebenbemessung und Schulgebäudebewertung"}, "本機 AI 功能 / Local AI Features": {"ja": "ローカル AI 機能", "ko": "로컬 AI 기능", "fr": "Fonctionnalités IA locales", "de": "Lokale KI-Funktionen"}, "PMTiles 匯出 / PMTiles Export": {"ja": "PMTiles エクスポート", "ko": "PMTiles 내보내기", "fr": "Export PMTiles", "de": "PMTiles-Export"}, "證據與來源 / Evidence and Provenance": {"ja": "証拠と出典", "ko": "증거와 출처", "fr": "Preuves et provenance", "de": "Evidenz und Herkunft"}}, NOTE={"ja":"部分翻訳：主要文案のみ日本語化。未翻訳部分は繁体字中国語／英語のままです。cannot_judge（判定不能）は安全を意味しません。","ko":"부분 번역: 주요 문구만 한국어로 번역했습니다. 번역되지 않은 부분은 번체 중국어/영어로 남아 있습니다. cannot_judge(판단 불가)는 안전을 의미하지 않습니다.","fr":"Traduction partielle : seuls les textes principaux sont en français. Le reste demeure en chinois traditionnel / anglais. cannot_judge (indéterminable) ne signifie pas sûr.","de":"Teilübersetzung: Nur die Haupttexte sind auf Deutsch. Nicht Übersetztes bleibt in traditionellem Chinesisch / Englisch. cannot_judge (nicht beurteilbar) bedeutet nicht sicher."}, KEY="i18n6-taiwan-seismic-design";
+var sel=document.getElementById("i18n6sel"), note=document.getElementById("i18n6note");
+function apply(lang){
+  document.querySelectorAll("h1,h2,h3").forEach(function(el){
+    if(el.closest("#i18n6"))return;
+    var orig=el.dataset.i18nOrig;
+    if(orig===undefined){orig=el.textContent.trim();if(orig)el.dataset.i18nOrig=orig;}
+    if(!orig)return;
+    if(lang==="zh"||lang==="en"){if(el.dataset.i18nDone)el.textContent=orig;return;}
+    var t=DICT[orig]&&DICT[orig][lang];
+    if(t){el.textContent=t;el.dataset.i18nDone="1";}
+  });
+  if(lang==="zh"||lang==="en"){note.style.display="none";}
+  else{note.textContent=NOTE[lang]||"";note.style.display="block";}
+  sel.value=lang;
+  try{localStorage.setItem(KEY,lang);}catch(e){}
+}
+sel.addEventListener("change",function(){apply(sel.value);});
+var init=new URLSearchParams(location.search).get("lang");
+if(!init){try{init=localStorage.getItem(KEY);}catch(e){}}
+if(init&&["ja","ko","fr","de"].indexOf(init)>=0){
+  apply(init);
+  var n=0,iv=setInterval(function(){apply(init);if(++n>=3)clearInterval(iv);},1200);
+}else if(init==="en"||init==="zh"){sel.value=init;}
+window.__i18n6Apply=apply;
+})();
+</script>
+<script>/* hh-theme-v1 toggle: 日間/夜間, persisted in localStorage, follows system until user chooses */
+(function(){var KEY="hhhuang-theme",btn=document.getElementById("themeToggle");if(!btn)return;
+function render(){var dark=document.documentElement.dataset.theme==="dark";
+btn.textContent=dark?"\u2600 \u65e5\u9593 / Light":"\u263e \u591c\u9593 / Dark";
+btn.setAttribute("aria-pressed",dark?"true":"false");
+btn.title=dark?"\u5207\u63db\u70ba\u65e5\u9593\u6a21\u5f0f / Switch to light mode":"\u5207\u63db\u70ba\u591c\u9593\u6a21\u5f0f / Switch to dark mode";}
+btn.addEventListener("click",function(){var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+document.documentElement.dataset.theme=next;try{localStorage.setItem(KEY,next);}catch(e){}render();});
+try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(ev){
+var stored=null;try{stored=localStorage.getItem(KEY);}catch(e){}
+if(stored!=="light"&&stored!=="dark"){document.documentElement.dataset.theme=ev.matches?"dark":"light";render();}});}catch(e){}
+render();})();
+</script>
+</body></html>

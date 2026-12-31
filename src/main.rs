@@ -4,6 +4,8 @@ service_core::define_global_allocator!();
 use axum::{http::StatusCode, response::{Html, IntoResponse, Json}, routing::{get, post}, Router};
 use serde::{Deserialize, Serialize};
 
+mod ai_feature;
+mod ai_status;
 const INDEX: &str = include_str!("index.html");
 const ZONES: &str = include_str!("../data/zones.json");
 
@@ -736,10 +738,54 @@ async fn api_code_search(axum::extract::Query(p): axum::extract::Query<CodeSearc
         "note":"摘要非規範全文，著作權歸主管機關；設計依最新公告規範原文","note_en":"Summaries only, not full code text; copyright belongs to the competent authority; design per the latest official code"}))
 }
 
+
+// ---- Batch B flagship rollout: local AI gate + evidence ----
+fn ai_gate_b() -> &'static std::sync::atomic::AtomicBool {
+    static GATE: std::sync::OnceLock<std::sync::atomic::AtomicBool> = std::sync::OnceLock::new();
+    GATE.get_or_init(|| std::sync::atomic::AtomicBool::new(
+        std::env::var("AI_ENABLED").map(|v| v.trim() != "0").unwrap_or(true)))
+}
+fn ai_enabled_b() -> bool { ai_gate_b().load(std::sync::atomic::Ordering::Relaxed) }
+async fn ai_status_h() -> axum::Json<serde_json::Value> {
+    axum::Json(ai_feature::status(ai_enabled_b(), "127.0.0.1:11434"))
+}
+async fn ai_start_h() -> axum::Json<serde_json::Value> {
+    ai_gate_b().store(true, std::sync::atomic::Ordering::Relaxed);
+    axum::Json(ai_feature::status(ai_enabled_b(), "127.0.0.1:11434"))
+}
+async fn ai_stop_h() -> axum::Json<serde_json::Value> {
+    ai_gate_b().store(false, std::sync::atomic::Ordering::Relaxed);
+    axum::Json(ai_feature::status(false, "127.0.0.1:11434"))
+}
+async fn ai_task_h(axum::Json(req): axum::Json<serde_json::Value>) -> axum::Json<serde_json::Value> {
+    let enabled = ai_enabled_b();
+    axum::Json(tokio::task::spawn_blocking(move || {
+        ai_feature::run_task(enabled, &req, "Taiwan seismic design code and school building evaluation (preliminary, licensed engineer sign-off required)", "127.0.0.1:11434")
+    }).await.unwrap_or_else(|_| serde_json::json!({"status":"cannot_judge","cannot_judge":true,"reason":"task_panicked"})))
+}
+async fn evidence_h() -> axum::Json<serde_json::Value> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs()).unwrap_or(0);
+    axum::Json(serde_json::json!({
+        "service": "taiwan-seismic-design",
+        "evidence_status": "partial",
+        "provenance_zh": "資料來源清單見 README.md 與 docs/API.md；本服務未儲存逐筆來源紀錄，未記錄者為 cannot_judge，不代表安全/正常/合格",
+        "provenance_en": "Sources are listed in README.md and docs/API.md; per-record provenance is not stored by this service and unrecorded provenance is cannot_judge, never safe",
+        "per_record_provenance": "cannot_judge",
+        "ai_status_endpoint": "/api/ai/status",
+        "generated_at_unix": now
+    }))
+}
+
 #[tokio::main]
 async fn main() {
     let app = Router::new()
         .route("/", get(|| async { Html(INDEX) }))
+        .route("/api/ai/status", axum::routing::get(ai_status_h))
+        .route("/api/ai/start", axum::routing::post(ai_start_h))
+        .route("/api/ai/stop", axum::routing::post(ai_stop_h))
+        .route("/api/ai/task", axum::routing::post(ai_task_h))
+        .route("/api/evidence", axum::routing::get(evidence_h))
         .route("/api/health", get(|| async { Json(serde_json::json!({"ok": true})) }))
         .route("/api/zones", get(|| async { ([("content-type", "application/json")], ZONES) }))
         .route("/api/spectrum", post(api_spectrum))
