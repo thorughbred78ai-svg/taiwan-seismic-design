@@ -248,3 +248,7 @@ OpenSees is not MIT-licensed and is not bundled, copied, or redistributed here; 
 原創 `tw-seismic-damage-mit` v0.1.0（MIT）：以台灣建物原型（RC 構架/磚牆/軟弱層/短柱/2000 年前老屋）之**原創合成資料**訓練多類別邏輯迴歸，由結構化構件觀測（裂縫/剝落/鋼筋外露/殘餘位移/傾斜等）輸出輕微/注意/危險機率。未使用國震中心/台大資料、照片、程式或權重；合成 holdout 指標非真實世界驗證，非紅黃單判定，缺觀測 `cannot_judge` 不代表安全，須技師最終判斷。訓練腳本 `model/train_tw_damage.py`、權重 `model/tw-damage-model.json`、模型卡 [docs/MODEL-CARD.md](docs/MODEL-CARD.md)，API `POST /api/tw-damage/assess`、`GET /api/tw-damage/model`。
 
 Original MIT model trained only on synthetic Taiwan-archetype data; no NCREE/NTU data, photos, code or weights. Synthetic metrics are not real-world validation; not a red/yellow-tag determination.
+
+## 台灣建築基本頻率辨識 MIT 模型 / Taiwan building-frequency MIT model
+
+原創 `tw-building-frequency-mit` v0.1.0（MIT）：由地震監測（地面）與建築物監測（屋頂/樓層）加速度歷時，以 Welch PSD 峰值拾取＋屋頂/地面傳遞函數（相干性加權）＋AR 譜交叉核對辨識基本頻率，溫度/環境校正（基線歷史回歸優先）後與基線比較，輸出 Δf/f、等效勁度損失 `1-(f_after/f_before)^2`、信賴區間/品質指標與初步分級；缺基線或品質差（削波/漂移/低相干）回 `cannot_judge` 不代表安全。台灣建物原型（RC 構架/磚填充/軟弱層/校舍/鋼構）合成範例產生器（種子可重現）。未使用國震中心/台大/他人資料或權重；benchmark 外部驗證引用 LANL 三層框架/IASC-ASCE/Z24 事實參數（資料不打包），合成辨識 MAPE 約 1.2%、勁度損失 ≥10% 警報率 ≥92%、無受損誤報 0%（合成），外部真實準確率 `cannot_judge`，非紅黃單，須技師最終判斷。API `POST /api/frequency/assess`、`GET /api/frequency/info`，詳見 [docs/FREQUENCY.md](docs/FREQUENCY.md)、[docs/BENCHMARK-FREQUENCY.md](docs/BENCHMARK-FREQUENCY.md)。

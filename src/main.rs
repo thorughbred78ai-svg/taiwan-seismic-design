@@ -10,6 +10,7 @@ mod opensees;
 mod tw_damage;
 mod active_control;
 mod peer_review;
+mod frequency;
 mod ai_status;
 const INDEX: &str = include_str!("index.html");
 const ZONES: &str = include_str!("../data/zones.json");
@@ -809,6 +810,8 @@ async fn main() {
         .route("/api/active-control/simulate", post(active_control::api_simulate))
         .route("/api/peer-review/info", get(peer_review::api_info))
         .route("/api/peer-review/assess", post(peer_review::api_assess))
+        .route("/api/frequency/info", get(frequency::api_info))
+        .route("/api/frequency/assess", post(frequency::api_assess))
         .route("/api/school/prelim", post(api_school_prelim))
         .route("/api/school/detail", post(api_school_detail))
         .route("/api/code-search", get(api_code_search))

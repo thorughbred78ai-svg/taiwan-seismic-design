@@ -1,0 +1,138 @@
+{
+  "model_id": "tw-building-frequency-mit",
+  "model_version": "0.1.0",
+  "base_url": "http://127.0.0.1:18898",
+  "fs_hz": 100.0,
+  "duration_s": 60.0,
+  "note": "synthetic benchmark; external real-data accuracy cannot_judge",
+  "identification": {
+    "n": 15,
+    "mape_pct_noise5": 1.1772932598642707,
+    "max_err_pct_noise5": 6.1201263304635765,
+    "mape_pct_noise30": 1.1873328365851057,
+    "max_err_pct_noise30": 6.12121090939835
+  },
+  "damage_detection": {
+    "levels_stiffness_loss_pct": {
+      "0.0": {
+        "n": 12,
+        "alarm_rate": 0.0,
+        "monitor_rate": 0.0,
+        "cannot_judge_rate": 0.0,
+        "mean_drop_pct": -0.23969013532022707,
+        "true_drop_pct": 0.0
+      },
+      "5.0": {
+        "n": 12,
+        "alarm_rate": 0.0,
+        "monitor_rate": 0.6666666666666666,
+        "cannot_judge_rate": 0.0,
+        "mean_drop_pct": 2.562730185449223,
+        "true_drop_pct": 2.5320565519103666
+      },
+      "10.0": {
+        "n": 12,
+        "alarm_rate": 0.9166666666666666,
+        "monitor_rate": 0.08333333333333333,
+        "cannot_judge_rate": 0.0,
+        "mean_drop_pct": 5.311813340287715,
+        "true_drop_pct": 5.131670194948623
+      },
+      "20.0": {
+        "n": 12,
+        "alarm_rate": 1.0,
+        "monitor_rate": 0.0,
+        "cannot_judge_rate": 0.0,
+        "mean_drop_pct": 10.971924794769706,
+        "true_drop_pct": 10.557280900008415
+      },
+      "35.0": {
+        "n": 12,
+        "alarm_rate": 1.0,
+        "monitor_rate": 0.0,
+        "cannot_judge_rate": 0.0,
+        "mean_drop_pct": 19.791276143630242,
+        "true_drop_pct": 19.377422517014498
+      }
+    },
+    "auc_damage_probability_loss_gt0_vs_0": 0.9965277777777778
+  },
+  "temperature_plus20c_no_damage": {
+    "matched_corrected": {
+      "mean_apparent_drop_pct": -0.06704536900663711,
+      "n_ok": 6
+    },
+    "uncorrected": {
+      "mean_apparent_drop_pct": 1.5340273568974734,
+      "n_ok": 6
+    },
+    "true_half": {
+      "mean_apparent_drop_pct": -0.6453357772195948,
+      "n_ok": 6
+    },
+    "true_double": {
+      "mean_apparent_drop_pct": 1.2433165766066436,
+      "n_ok": 6
+    }
+  },
+  "sensor_faults_loss20": {
+    "noise100": {
+      "cannot_judge_rate": 0.0,
+      "mean_drop_err_pct_when_judged": 0.9631353824350285
+    },
+    "drift5rms": {
+      "cannot_judge_rate": 1.0,
+      "mean_drop_err_pct_when_judged": null
+    },
+    "clip0.8rms": {
+      "cannot_judge_rate": 1.0,
+      "mean_drop_err_pct_when_judged": null
+    },
+    "clean": {
+      "cannot_judge_rate": 0.0,
+      "mean_drop_err_pct_when_judged": 0.9544358177911088
+    }
+  },
+  "external_pattern_analytic": {
+    "lanl_like_1col_storey1": {
+      "story_loss_pct": [
+        21.9,
+        0,
+        0
+      ],
+      "analytic_f1_drop_pct": 6.928846669203692,
+      "api_drop_pct": 7.448206226348231,
+      "api_grade": "suspected_damage",
+      "note": "analytic shear-chain approximation of cited pattern; not external data"
+    },
+    "lanl_like_2col_storey1": {
+      "story_loss_pct": [
+        43.8,
+        0,
+        0
+      ],
+      "analytic_f1_drop_pct": 16.564643042115,
+      "api_drop_pct": 16.03394819400933,
+      "api_grade": "severe_suspected",
+      "note": "analytic shear-chain approximation of cited pattern; not external data"
+    },
+    "iasc_asce_like_patternI_ew": {
+      "story_loss_pct": [
+        54.17,
+        20.65,
+        59.87,
+        15.62
+      ],
+      "analytic_f1_drop_pct": 27.164499073455517,
+      "api_drop_pct": 27.62679308583825,
+      "api_grade": "severe_suspected",
+      "note": "analytic shear-chain approximation of cited pattern; not external data"
+    }
+  },
+  "external_real_data": {
+    "lanl_3storey": "cannot_judge (dataset not bundled/licensed for redistribution here)",
+    "iasc_asce": "cannot_judge (task-group data terms; pattern used analytically only)",
+    "z24_bridge": "cannot_judge (temperature-frequency facts cited; data not bundled)",
+    "quakes": "cannot_judge (no verifiable public benchmark dataset found in 2026-12-31 search)"
+  }
+}

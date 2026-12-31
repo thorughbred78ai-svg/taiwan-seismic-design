@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+- tw-building-frequency-mit v0.1.0: original MIT building fundamental-frequency identification (Welch PSD + roof/ground transfer function/coherence + AR cross-check, temperature-regression correction, delta-f and equivalent stiffness loss, quality-gated preliminary grade, cannot_judge without baseline or on clipping/drift/low quality) for Taiwan archetypes with reproducible synthetic generator; benchmark vs cited LANL/IASC-ASCE/Z24 facts (no external data bundled), synthetic MAPE ~1.2%, alarm >=92% at >=10% stiffness loss, 0% false alarm undamaged, external real-data accuracy cannot_judge. See docs/FREQUENCY.md, docs/BENCHMARK-FREQUENCY.md, model/benchmark_frequency.py.
+
 - tw-structural-peer-review-mit v0.1.0: original MIT Taiwan structural peer-review (external review) screening for supertall/special structures using published Taipei/Kaohsiung thresholds (height 50 m, long span, deep excavation, liquefaction/fault, non-code system), document completeness and model-plausibility checks; screening only, not the statutory review or an approval, cannot_judge never means exempt. External benchmark: Taipei 101 / Ohtori 20-story / low-rise / threshold cases. See docs/PEER-REVIEW.md, docs/BENCHMARK-PEER-REVIEW.md.
 
 - External benchmark validation for tw-active-control-mit: Spencer et al. (1998) AMD modal/AMD-ratio, Ohtori et al. (2004) 20-story modal (errors <=4%), SDOF harmonic analytic (<=2.3%); default LQR saturation/worsening disclosed, tuned gains improve all metrics; exact J-indices cannot_judge. See docs/BENCHMARK-ACTIVE-CONTROL.md, model/benchmark_active_control.py.
