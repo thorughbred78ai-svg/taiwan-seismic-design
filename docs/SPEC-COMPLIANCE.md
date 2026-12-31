@@ -37,3 +37,8 @@ offline where feasible. Deploy flow: build (low parallelism, pause >=85C) -> res
 - Verification gate: `scripts/verify_project.py` (spec/secret/RustSec, optional cargo test + deploy_check; sequential, CPU guard 85/90C).
 - AI default: local `qwen3.5:0.8b`, `think:false`, concurrency 1; cloud only confidence <0.80/complex, confidential never escalates.
 - Analysis/visual: evidence-labelled collector outputs; MapLibre/PMTiles in place, inline SVG/canvas, no CDN/heavy deps; deck.gl/Cesium only if proven need.
+
+## hh-spec-v5 personal data protection (hh-pii-v1)
+- Adopted 2026-12-31 fleet revamp: `docs/PERSONAL-DATA-PROTECTION.md`, `scripts/check_pii.py`, checker `pii:*` items, verify gate pii-scan step.
+- Zero-trust API, rate limit + cumulative anomaly detection, DLP egress scan/redact, data inventory in `docs/PRIVACY.md`; unknown = `cannot_judge`. See PERSONAL-DATA-PROTECTION.md for the full checklist and honest limits.
+- VPN/private-network access (hh-vpn-v1): WireGuard mesh/Tailscale, tailnet ACL least privilege, no public exposure, VPN != authorization; see docs/PERSONAL-DATA-PROTECTION.md.

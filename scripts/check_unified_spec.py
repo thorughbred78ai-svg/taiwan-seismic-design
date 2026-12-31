@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hh-spec-v2 unified-spec checker (v1 markers accepted) (HHHuang public MIT suite).
+"""hh-spec-v5 unified-spec checker (v1-v4 markers accepted) (HHHuang public MIT suite).
 
 Stdlib only, no network, no build: safe to run across all repos and in CI.
 Usage: check_unified_spec.py [repo_dir] [--strict] [--json]
@@ -111,16 +111,29 @@ def main():
     rec("deploy:check-script", has("scripts/deploy_check.py"), "binary-freshness + health/version + temp guard")
     rec("deploy:version-visible", "version" in (html+src).lower(), "version badge/health version visible")
     rec("spec:exceptions-or-none", True, "exceptions in docs/SPEC-EXCEPTIONS.md; silence = miss")
+    # --- hh-spec-v5 personal data protection (recommended in window) ---
+    privacy = read(os.path.join(root, "docs/PRIVACY.md"))
+    pii_doc = read(os.path.join(root, "docs/PERSONAL-DATA-PROTECTION.md"))
+    rec("pii:protection-doc", "hh-pii-v1" in pii_doc + privacy + docs,
+        "docs/PERSONAL-DATA-PROTECTION.md (hh-pii-v1) at next revamp")
+    rec("pii:privacy-inventory", bool(privacy),
+        "docs/PRIVACY.md data inventory or collects-nothing statement")
+    rec("pii:scanner", has("scripts/check_pii.py"),
+        "PII scan in verification gate; values never printed")
+    rec("pii:zero-trust-rate-limit",
+        ("zero-trust" in (pii_doc + privacy + docs).lower()
+         or "零信任" in pii_doc + privacy + docs),
+        "zero-trust API + rate limit + cumulative anomaly + kill switch")
     fails = [r for r in results if r[0] == "required" and not r[2]]
     warns = [r for r in results if r[0] == "recommended" and not r[2]]
     if as_json:
-        print(json.dumps({"repo": name, "kind": kind, "spec": "hh-spec-v2",
+        print(json.dumps({"repo": name, "kind": kind, "spec": "hh-spec-v5",
                           "results": [dict(level=l, id=i, ok=o, detail=d)
                                       for l, i, o, d in results],
                           "required_fail": len(fails), "warnings": len(warns)},
                          ensure_ascii=False, indent=1))
     else:
-        print(f"== {name} [{kind}] hh-spec-v2 (v1 accepted)")
+        print(f"== {name} [{kind}] hh-spec-v5 (v1-v4 accepted)")
         for level, cid, ok, detail in results:
             mark = "N/A " if level == "na" else "PASS" if ok else \
                    "FAIL" if level == "required" else "WARN"

@@ -93,6 +93,13 @@ def verify(root,args):
     if not args.skip_secret:
         hits=secret_scan(root)
         step("secret-scan","FAIL" if hits else "PASS","; ".join(hits[:20]) or "no high-confidence patterns in tracked files")
+    if not args.skip_pii:
+        pii=root/"scripts/check_pii.py"
+        if pii.exists():
+            rc,tail=run([sys.executable,str(pii),str(root)],root,120)
+            step("pii-scan","PASS" if rc==0 else "FAIL",tail)
+        else:
+            step("pii-scan","WARN","check_pii.py missing; adopt at next revamp (cannot_judge)")
     if (root/"Cargo.lock").exists() and not args.skip_audit:
         rc,tail=run(["cargo","audit","--no-fetch","--stale","-f",str(root/"Cargo.lock")],root,180)
         step("rustsec-audit","PASS" if rc==0 else "FAIL",tail)
@@ -117,6 +124,7 @@ def main():
     ap.add_argument("--port",type=int)
     ap.add_argument("--skip-spec",action="store_true")
     ap.add_argument("--skip-secret",action="store_true")
+    ap.add_argument("--skip-pii",action="store_true")
     ap.add_argument("--skip-audit",action="store_true")
     ap.add_argument("--no-wait",action="store_true")
     ap.add_argument("--json",action="store_true")
