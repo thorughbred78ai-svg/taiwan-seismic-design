@@ -1,5 +1,7 @@
 # Taiwan Seismic Design — Preliminary checks and school evaluation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25893592.svg)](https://doi.org/10.5281/zenodo.25893592)
+
 Part of the Taiwan disaster-resilience & civic-tech open-data suite (earthquake preparedness). See [Taiwan Disaster Resilience & Civic Tech Open Data](https://thorughbred78ai-svg.github.io/resilience.html). `cannot_judge` never means safe.
 
 ![Demo](docs/demo.gif)
