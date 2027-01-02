@@ -10,13 +10,13 @@ default = ["mimalloc"]
 mimalloc = ["service-core/mimalloc"]
 
 [dependencies]
-service-core = { git = "https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git", tag = "v0.1.0", features = ["runtime"] }
+service-core = { package = "hh-service-core", version = "0.1.0", path = "../taiwan-shared-crates/crates/service-core", features = ["runtime"] }
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-ai-router = { git = "https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git", rev = "8698a3548b08d0fc12295acdf56cd687d2cfc936" }
-ai-guardrails = { git = "https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git", rev = "8698a3548b08d0fc12295acdf56cd687d2cfc936" }
+ai-router = { package = "hh-ai-router", version = "0.1.0", path = "../taiwan-shared-crates/crates/ai-router" }
+ai-guardrails = { package = "hh-ai-guardrails", version = "0.1.0", path = "../taiwan-shared-crates/crates/ai-guardrails" }
 
 [profile.release]
 opt-level = 3

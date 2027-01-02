@@ -3,24 +3,6 @@
 version = 4
 
 [[package]]
-name = "ai-guardrails"
-version = "0.1.0"
-source = "git+https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git?rev=8698a3548b08d0fc12295acdf56cd687d2cfc936#8698a3548b08d0fc12295acdf56cd687d2cfc936"
-dependencies = [
- "ai-router",
- "serde",
- "sha2",
-]
-
-[[package]]
-name = "ai-router"
-version = "0.1.0"
-source = "git+https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git?rev=8698a3548b08d0fc12295acdf56cd687d2cfc936#8698a3548b08d0fc12295acdf56cd687d2cfc936"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -195,6 +177,32 @@ checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
 dependencies = [
  "typenum",
  "version_check",
+]
+
+[[package]]
+name = "hh-ai-guardrails"
+version = "0.1.0"
+dependencies = [
+ "hh-ai-router",
+ "serde",
+ "sha2",
+]
+
+[[package]]
+name = "hh-ai-router"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "hh-service-core"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "mimalloc",
+ "serde",
+ "tokio",
 ]
 
 [[package]]
@@ -452,17 +460,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "service-core"
-version = "0.1.0"
-source = "git+https://github.com/thorughbred78ai-svg/taiwan-shared-crates.git?tag=v0.1.0#ffe15e55c3bd17541bd09430b3b1e8483c60b740"
-dependencies = [
- "axum",
- "mimalloc",
- "serde",
- "tokio",
-]
-
-[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -532,12 +529,12 @@ checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 name = "taiwan-seismic-design"
 version = "0.1.2"
 dependencies = [
- "ai-guardrails",
- "ai-router",
  "axum",
+ "hh-ai-guardrails",
+ "hh-ai-router",
+ "hh-service-core",
  "serde",
  "serde_json",
- "service-core",
  "tokio",
 ]
 
