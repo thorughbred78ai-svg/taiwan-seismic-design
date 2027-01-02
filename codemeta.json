@@ -1,0 +1,24 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Taiwan Seismic Design",
+  "description": "Taiwan seismic preliminary design and school-building evaluation in Rust: seismic force, response spectra, modal/SDOF/pushover analysis, fragility and code search across regulation categories, with printable calculation reports.",
+  "author": {
+    "@type": "Person",
+    "name": "HHHuang"
+  },
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/thorughbred78ai-svg/taiwan-seismic-design",
+  "keywords": [
+    "taiwan",
+    "seismic-design",
+    "structural-engineering",
+    "rust",
+    "school-buildings"
+  ],
+  "programmingLanguage": "Rust",
+  "runtimePlatform": "Linux",
+  "isAccessibleForFree": true,
+  "url": "https://github.com/thorughbred78ai-svg/taiwan-seismic-design",
+  "readme": "https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/README.md"
+}

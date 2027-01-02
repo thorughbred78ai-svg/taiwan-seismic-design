@@ -1,0 +1,50 @@
+# Taiwan Seismic Design — llms-full.txt
+
+Taiwan seismic preliminary design and school-building evaluation in Rust: seismic force, response spectra, modal/SDOF/pushover analysis, fragility and code search across regulation categories, with printable calculation reports.
+
+Source note: compiled from README.md and docs/ in this repository; follow links for full text. Creator: HHHuang. License: MIT.
+
+## Install / run
+
+    git clone https://github.com/thorughbred78ai-svg/taiwan-seismic-design && cd taiwan-seismic-design
+    cargo run --release  # http://127.0.0.1:8898
+
+## Architecture
+
+- Diagram: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/architecture.png
+- README: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/README.md
+
+## Use cases / When to use
+
+- Run preliminary seismic force and response-spectrum checks with Taiwan parameters.
+- Evaluate school buildings and screen structural peer-review triggers.
+- Produce printable calculation reports and JSON API results for review.
+
+Not for: Preliminary screening only, not a substitute for licensed structural design or official review; synthetic-model accuracy on real buildings is cannot_judge.
+
+## Documentation index
+
+- docs/ACTIVE-CONTROL.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/ACTIVE-CONTROL.md
+- docs/AI.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/AI.md
+- docs/API.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/API.md
+- docs/AUDIT.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/AUDIT.md
+- docs/BENCHMARK-ACTIVE-CONTROL.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/BENCHMARK-ACTIVE-CONTROL.md
+- docs/BENCHMARK-FREQUENCY.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/BENCHMARK-FREQUENCY.md
+- docs/BENCHMARK-PEER-REVIEW.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/BENCHMARK-PEER-REVIEW.md
+- docs/BENCHMARK-TW-DAMAGE.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/BENCHMARK-TW-DAMAGE.md
+- docs/BUILD.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/BUILD.md
+- docs/DEMO.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/DEMO.md
+- docs/FREQUENCY.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/FREQUENCY.md
+- docs/IDA-FRAGILITY.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/IDA-FRAGILITY.md
+- docs/MODEL-CARD.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/MODEL-CARD.md
+- docs/OPENSEES.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/OPENSEES.md
+- docs/PEER-REVIEW.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/PEER-REVIEW.md
+- docs/PERSONAL-DATA-PROTECTION.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/PERSONAL-DATA-PROTECTION.md
+- docs/PRIVACY.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/PRIVACY.md
+- docs/SIGNING.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/SIGNING.md
+- docs/SPEC-COMPLIANCE.md: https://github.com/thorughbred78ai-svg/taiwan-seismic-design/blob/main/docs/SPEC-COMPLIANCE.md
+
+## Limits
+
+Preliminary screening only, not a substitute for licensed structural design or official review; synthetic-model accuracy on real buildings is cannot_judge.
+Missing or unavailable data is reported as cannot_judge — never as safe, good, or zero. AI output requires professional judgement.

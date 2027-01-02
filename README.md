@@ -8,6 +8,14 @@
 
 ![Screenshot](docs/screenshot.png)
 
+## Use cases / When to use
+
+- Run preliminary seismic force and response-spectrum checks with Taiwan parameters.
+- Evaluate school buildings and screen structural peer-review triggers.
+- Produce printable calculation reports and JSON API results for review.
+
+Not for: Preliminary screening only, not a substitute for licensed structural design or official review; synthetic-model accuracy on real buildings is cannot_judge.
+
 ## Architecture
 
 ![Taiwan Seismic Design architecture: site and zone tables for 327 districts plus building inputs feed a Rust calculation engine for base shear, response spectra, modal analysis, SDOF and pushover, with school-building evaluation and code search, outputting a bilingual web UI, JSON API and printable calculation report.](docs/architecture.png)

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Taiwan Seismic Design"
+authors:
+  - name: "HHHuang"
+license: MIT
+repository-code: "https://github.com/thorughbred78ai-svg/taiwan-seismic-design"
+abstract: "Taiwan seismic preliminary design and school-building evaluation in Rust: seismic force, response spectra, modal/SDOF/pushover analysis, fragility and code search across regulation categories, with printable calculation reports."
+keywords:
+  - "taiwan"
+  - "seismic-design"
+  - "structural-engineering"
+  - "rust"
+  - "school-buildings"
