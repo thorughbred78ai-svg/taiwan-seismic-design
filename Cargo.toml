@@ -3,7 +3,7 @@ name = "taiwan-seismic-design"
 version = "0.1.2"
 edition = "2021"
 description = "台灣耐震設計與校舍評估平台 Taiwan Seismic Design & School Building Evaluation Platform：Rust axum 單一服務"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [features]
 default = ["mimalloc"]

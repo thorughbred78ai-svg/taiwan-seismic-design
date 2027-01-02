@@ -1,0 +1,11 @@
+{
+  "title": "taiwan-seismic-design",
+  "upload_type": "software",
+  "license": "MIT OR Apache-2.0",
+  "creators": [
+    {
+      "name": "HHHuang"
+    }
+  ],
+  "description": "taiwan-seismic-design — Taiwan open-source tool (MIT OR Apache-2.0)."
+}

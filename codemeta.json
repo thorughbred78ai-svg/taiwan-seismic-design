@@ -7,7 +7,7 @@
     "@type": "Person",
     "name": "HHHuang"
   },
-  "license": "https://spdx.org/licenses/MIT",
+  "license": "https://spdx.org/licenses/MIT.html OR https://spdx.org/licenses/Apache-2.0.html",
   "codeRepository": "https://github.com/thorughbred78ai-svg/taiwan-seismic-design",
   "keywords": [
     "taiwan",
