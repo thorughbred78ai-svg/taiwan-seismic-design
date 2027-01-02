@@ -1,5 +1,7 @@
 # Taiwan Seismic Design — Preliminary checks and school evaluation
 
+Part of the Taiwan disaster-resilience & civic-tech open-data suite (earthquake preparedness). See [Taiwan Disaster Resilience & Civic Tech Open Data](https://thorughbred78ai-svg.github.io/resilience.html). `cannot_judge` never means safe.
+
 ![Demo](docs/demo.gif)
 
 ## Docker (one command)
