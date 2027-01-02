@@ -1,0 +1,7 @@
+.git
+target
+*.md
+!README.md
+docs
+.github
+Cargo.lock.before-*

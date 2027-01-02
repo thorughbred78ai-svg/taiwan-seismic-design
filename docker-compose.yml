@@ -1,0 +1,12 @@
+services:
+  taiwan-seismic-design:
+    build: .
+    image: ghcr.io/thorughbred78ai-svg/taiwan-seismic-design:latest
+    ports:
+      # Loopback only by default; change to "8898:8898" to expose on LAN
+      # (no login by default - add access control before public exposure).
+      - "127.0.0.1:8898:8898"
+    environment:
+      BIND_ADDR: "0.0.0.0:8898"
+      IDLE_TIMEOUT_SECS: "0"
+    restart: unless-stopped

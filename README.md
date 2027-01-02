@@ -1,5 +1,21 @@
 # Taiwan Seismic Design — Preliminary checks and school evaluation
 
+![Demo](docs/demo.gif)
+
+## Docker (one command)
+
+```bash
+docker run --rm -p 127.0.0.1:8898:8898 ghcr.io/thorughbred78ai-svg/taiwan-seismic-design:latest
+# then open http://127.0.0.1:8898/
+```
+
+Or build locally: `docker compose up --build`. The container binds
+`0.0.0.0:8898` internally; the example publishes on loopback only.
+This service has no login by default — do not expose it to the public
+internet without a reverse proxy / access control. Docker 一鍵啟動如上；
+預設僅綁本機，對外暴露前請加存取控制。
+
+
 > **Pain point:** Seismic preliminary design needs Taiwan-specific spectra. This covers seismic force, response spectra, school-building evaluation and 17 regulation categories.
 
 [English](#english) | [繁體中文](#zh-tw)
