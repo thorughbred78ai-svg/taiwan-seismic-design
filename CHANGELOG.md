@@ -22,6 +22,13 @@ Format: Keep a Changelog; versioning: SemVer.
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).
 
 ## Unreleased
+
+## [0.1.3](https://github.com/thorughbred78ai-svg/taiwan-seismic-design/compare/v0.1.2...v0.1.3) - 2027-01-02
+
+### Other
+
+- sync Cargo.lock version
+- add Zenodo DOI badge and citation
 - hh-vpn-v1: VPN/private-network access rules in hh-spec-v5 (WireGuard mesh/Tailscale, tailnet ACL least privilege, no public exposure, VPN != authorization). 2026-12-31.
 - hh-spec-v5 (hh-pii-v1): personal-data protection checklist, `scripts/check_pii.py` DLP scanner, checker `pii:*` + verify pii-scan gate; zero-trust API / rate-limit / cumulative-anomaly guidance. 2026-12-31 fleet revamp.
 
