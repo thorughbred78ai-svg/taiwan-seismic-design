@@ -8,6 +8,24 @@
 
 ![Screenshot](docs/screenshot.png)
 
+## Architecture
+
+![Taiwan Seismic Design architecture: site and zone tables for 327 districts plus building inputs feed a Rust calculation engine for base shear, response spectra, modal analysis, SDOF and pushover, with school-building evaluation and code search, outputting a bilingual web UI, JSON API and printable calculation report.](docs/architecture.png)
+
+<details>
+<summary>Architecture diagram source (Mermaid)</summary>
+
+```mermaid
+flowchart LR
+  SITE[Site / zone tables: 327 districts] --> ENGINE[Rust calculation engine]
+  INPUT[Building inputs] --> ENGINE
+  ENGINE --> SCHOOL[School evaluation]
+  ENGINE --> OUT[Web UI + JSON API + PDF report]
+```
+
+</details>
+
+
 **Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
 
 ---
